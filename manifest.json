@@ -1,8 +1,10 @@
 {
   "name": "Turnos Peluquería",
-  "short_name": "Turnos",
+  "short_name": "Gestor De Turnos",
   "description": "Agenda de turnos, clientes, servicios y cobros para peluquerías.",
   "lang": "es-AR",
+  "id": "./index.html",
+  "categories": ["business", "lifestyle"],
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
