@@ -1219,6 +1219,76 @@ function iniciarEventos() {
 }
 
 // ============================================================
+//  12b. INSTALAR Y COMPARTIR
+// ============================================================
+let eventoInstalar = null;
+const esIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const yaInstalada = () =>
+  window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+
+function ocultarDescargar() {
+  $("btnDescargar").hidden = true;
+  $("guiaIos").hidden = true;
+}
+
+function iniciarInstalacion() {
+  if (yaInstalada()) {
+    ocultarDescargar();
+    return;
+  }
+
+  // Android / Chrome: el navegador avisa cuando la app se puede instalar
+  window.addEventListener("beforeinstallprompt", e => {
+    e.preventDefault();
+    eventoInstalar = e;
+    $("btnDescargar").hidden = false;
+  });
+
+  window.addEventListener("appinstalled", () => {
+    eventoInstalar = null;
+    ocultarDescargar();
+    toast("App instalada. Ya la tenés en la pantalla de inicio");
+  });
+
+  // iPhone: no hay botón de instalación, así que se muestra la guía
+  if (esIOS) $("btnDescargar").hidden = false;
+
+  $("btnDescargar").addEventListener("click", async () => {
+    if (eventoInstalar) {
+      eventoInstalar.prompt();
+      await eventoInstalar.userChoice;
+      eventoInstalar = null;
+      $("btnDescargar").hidden = true;
+      return;
+    }
+    if (esIOS) $("guiaIos").hidden = !$("guiaIos").hidden;
+  });
+
+  $("btnCompartir").addEventListener("click", async () => {
+    const url = window.location.href;
+    const texto = `Descargá la app Turnos Peluquería para manejar los turnos de tu peluquería: ${url}`;
+
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: "Turnos Peluquería", text: texto, url });
+      } catch (e) {
+        // El usuario cerró el menú de compartir: no hace falta avisar
+      }
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(texto);
+      toast("Enlace copiado. Pegalo donde quieras");
+    } catch (e) {
+      toast("No pudimos copiar el enlace", "error");
+    }
+  });
+}
+
+iniciarInstalacion();
+
+// ============================================================
 //  13. INICIO
 // ============================================================
 function iniciar() {
