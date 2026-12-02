@@ -805,6 +805,16 @@ html[data-modo="oscuro"] .cobro-fila img { filter: invert(1); }
 .cobro-fila small { display: block; color: var(--texto-suave); font-size: var(--fs-xs); }
 .cobro-fila strong { font-variant-numeric: tabular-nums; }
 
+/* ---------- Instalación y compartir ---------- */
+.guia {
+  margin-top: var(--s3);
+  padding: var(--s3) var(--s4);
+  border-radius: var(--radio-sm);
+  background: var(--primario-suave);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: .01ms !important;
