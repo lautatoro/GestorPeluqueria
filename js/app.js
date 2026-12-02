@@ -128,6 +128,10 @@ function aplicarTema() {
 
   document.documentElement.dataset.modo = db.modo;
   const estilo = document.documentElement.style;
+  // Le avisa al navegador si la página es clara u oscura, para que no la invierta sola
+  // (con el modo oscuro del celular activado, Chrome y Safari pueden oscurecer el fondo
+  // y dejar el texto oscuro, sin contraste)
+  estilo.colorScheme = esFondoOscuro ? "dark" : "light";
   estilo.setProperty("--primario", primario);
   estilo.setProperty("--primario-2", mezclar(primario, "#ffffff", 0.35));
   estilo.setProperty("--primario-oscuro", mezclar(primario, "#000000", 0.3));
