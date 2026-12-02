@@ -167,16 +167,14 @@ main { outline: none; }
   font-size: 24px;
   font-weight: var(--fw-heavy);
   letter-spacing: -.02em;
-  color: transparent;
-  background: linear-gradient(90deg, #ffffff 35%, #ffe3cf 50%, #ffffff 65%);
-  background-size: 220% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  animation: entrar .6s var(--ease) both, brillo 4.5s linear infinite;
+  color: #ffffff;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, .25);
+  animation: entrar .6s var(--ease) both, brillo 4.5s ease-in-out infinite;
 }
+/* Brillo suave en el título: un resplandor que sube y baja, sin cambiar el color del texto */
 @keyframes brillo {
-  from { background-position: 120% 0; }
-  to   { background-position: -120% 0; }
+  0%, 100% { text-shadow: 0 2px 12px rgba(0, 0, 0, .25); }
+  50%      { text-shadow: 0 2px 18px rgba(255, 255, 255, .45); }
 }
 
 .logo {
