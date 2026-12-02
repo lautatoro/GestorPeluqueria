@@ -43,6 +43,15 @@
 
     <!-- AGENDA -->
     <section id="agenda" class="vista activa" aria-label="Agenda">
+      <div id="bannerInstalar" class="banner" hidden>
+        <img src="assets/icon-192.png" alt="" width="40" height="40">
+        <div class="banner-texto">
+          <strong>Instalá la app en tu celu</strong>
+          <span id="bannerTexto">Abrila desde la pantalla de inicio, como cualquier otra app.</span>
+        </div>
+        <button class="btn chico" id="bannerInstalarBtn" type="button" hidden>Instalar</button>
+        <button class="banner-cerrar" id="bannerCerrar" type="button" aria-label="Cerrar aviso">×</button>
+      </div>
       <div class="calendario">
         <div class="cal-head">
           <button class="btn chico sec" id="calPrev" type="button" aria-label="Mes anterior">‹</button>
@@ -187,16 +196,6 @@
         <button class="btn primario" type="submit">Guardar apariencia</button>
         <button class="btn sec" type="button" id="btnRestablecerTema">Restablecer colores</button>
       </form>
-
-      <div class="form">
-        <h2 class="subtitulo">Instalar y compartir</h2>
-        <p class="nota">Instalala en la pantalla de inicio del celu, como cualquier otra app.</p>
-        <button class="btn primario" id="btnDescargar" type="button" hidden>Descargar app</button>
-        <div id="guiaIos" class="guia" hidden>
-          <p><strong>En iPhone:</strong> tocá el botón <em>Compartir</em> de Safari y elegí <em>Agregar a pantalla de inicio</em>.</p>
-        </div>
-        <button class="btn sec" id="btnCompartir" type="button">Compartir con otras peluquerías</button>
-      </div>
 
       <div class="form">
         <h2 class="subtitulo">Backup</h2>
