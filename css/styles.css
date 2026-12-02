@@ -805,14 +805,31 @@ html[data-modo="oscuro"] .cobro-fila img { filter: invert(1); }
 .cobro-fila small { display: block; color: var(--texto-suave); font-size: var(--fs-xs); }
 .cobro-fila strong { font-variant-numeric: tabular-nums; }
 
-/* ---------- Instalación y compartir ---------- */
-.guia {
-  margin-top: var(--s3);
+/* ---------- Aviso de instalación ---------- */
+.banner {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  margin-bottom: var(--s4);
   padding: var(--s3) var(--s4);
-  border-radius: var(--radio-sm);
-  background: var(--primario-suave);
-  font-size: var(--fs-sm);
-  line-height: 1.5;
+  border-radius: var(--radio-lg);
+  background: var(--superficie);
+  box-shadow: var(--sombra);
+  animation: entrar .5s var(--ease) both;
+}
+.banner[hidden] { display: none; }
+.banner img { border-radius: 10px; flex-shrink: 0; }
+.banner-texto { flex: 1; min-width: 0; font-size: var(--fs-sm); line-height: 1.4; }
+.banner-texto strong { display: block; font-weight: var(--fw-heavy); }
+.banner-texto span { color: var(--texto-suave); font-size: var(--fs-xs); }
+.banner-cerrar {
+  border: none;
+  background: none;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--texto-suave);
+  cursor: pointer;
+  padding: 0 var(--s1);
 }
 
 @media (prefers-reduced-motion: reduce) {
