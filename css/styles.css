@@ -1008,6 +1008,88 @@ main { margin-top: var(--s3); }
 .panel-avisos .lista { margin-top: var(--s3); }
 .aviso-turno .hora { font-size: var(--fs-md); }
 
+/* ---------- Pulido visual y animaciones ---------- */
+.card,
+.kpi,
+.cobro-fila,
+.campo input,
+.campo select,
+.campo textarea {
+  transition: transform .25s var(--ease), box-shadow .25s var(--ease), border-color .25s var(--ease), background-color .25s var(--ease);
+}
+.card:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -16px rgba(15, 79, 125, .45); }
+.card:active { transform: scale(.985); }
+.campo input:focus,
+.campo select:focus,
+.campo textarea:focus {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--primario) 18%, transparent);
+}
+
+.btn {
+  transition: transform .15s var(--ease), box-shadow .2s var(--ease), filter .2s;
+}
+.btn:hover { filter: brightness(1.05); box-shadow: 0 8px 18px -10px var(--primario); }
+.btn:active { transform: scale(.97); }
+
+.tab { transition: color .25s var(--ease), transform .2s var(--ease); }
+.tab:active { transform: scale(.9); }
+.tab svg { transition: transform .3s var(--ease); }
+.tab.activo svg { transform: translateY(-2px) scale(1.08); }
+
+.dia { transition: transform .2s var(--ease), background-color .2s; }
+.dia:hover { transform: scale(1.06); }
+
+/* Entrada escalonada de listas */
+.lista > *,
+.card {
+  animation: entrar .45s var(--ease) backwards;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+
+/* Modal y toasts */
+.modal-caja { animation: zoomIn .3s var(--ease) both; }
+.modal:not([hidden]) { animation: fundido .2s ease both; }
+.toast { animation: deslizar .35s var(--ease) both; }
+
+@keyframes zoomIn {
+  from { opacity: 0; transform: scale(.94) translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes fundido {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes deslizar {
+  from { opacity: 0; transform: translateY(12px) scale(.98); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Esqueleto con brillo animado mientras carga */
+.esqueleto,
+.skeleton {
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--superficie) 85%, var(--neutro)) 25%,
+    color-mix(in srgb, var(--superficie) 60%, var(--neutro)) 50%,
+    color-mix(in srgb, var(--superficie) 85%, var(--neutro)) 75%);
+  background-size: 200% 100%;
+  animation: brillo-carga 1.4s ease-in-out infinite;
+}
+@keyframes brillo-carga {
+  from { background-position: 100% 0; }
+  to   { background-position: -100% 0; }
+}
+
+/* Barras del reporte crecen al entrar */
+.barra > span,
+.barra-relleno {
+  transform-origin: bottom;
+  animation: crecer .8s var(--ease) both;
+}
+@keyframes crecer {
+  from { transform: scaleY(0); }
+  to   { transform: scaleY(1); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: .01ms !important;
