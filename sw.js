@@ -6,7 +6,7 @@
 //  la copia guardada.
 //  Al cambiar CACHE, el celu descarta el caché viejo.
 // ============================================================
-const CACHE = "turnos-v4";
+const CACHE = "turnos-v5";
 
 const ARCHIVOS = [
   "./",
@@ -20,6 +20,9 @@ const ARCHIVOS = [
   "./assets/icon-512.png",
   "./assets/efectivo.png",
   "./assets/transferencia.png",
+  "./assets/tono-1.mp3",
+  "./assets/tono-2.mp3",
+  "./assets/tono-3.mp3",
 ];
 
 self.addEventListener("install", evento => {
