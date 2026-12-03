@@ -6,7 +6,7 @@
 //  la copia guardada.
 //  Al cambiar CACHE, el celu descarta el caché viejo.
 // ============================================================
-const CACHE = "turnos-v3";
+const CACHE = "turnos-v4";
 
 const ARCHIVOS = [
   "./",
