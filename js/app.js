@@ -1030,6 +1030,7 @@ function renderServicios() {
 }
 
 function render() {
+  renderPanelAvisos();
   renderSelects();
   renderCalendario();
   renderRecordatorios();
@@ -1284,6 +1285,130 @@ function iniciarInstalacion() {
 iniciarInstalacion();
 
 // ============================================================
+//  12c. AVISOS DE TURNOS
+// ============================================================
+// Nota: los avisos llegan mientras la app está abierta o en segundo plano
+// en el celu. Para avisos con la app cerrada hace falta un servidor (push).
+const CLAVE_AVISADOS = "turnosAvisados";
+const MINUTOS_AVISO = 30;
+
+function turnosProximos() {
+  const ahora = new Date();
+  return db.turnos
+    .filter(t => t.estado === "pendiente")
+    .map(t => ({ ...t, inicio: new Date(`${t.fecha}T${t.hora}`) }))
+    .filter(t => t.inicio >= ahora)
+    .sort((a, b) => a.inicio - b.inicio);
+}
+
+function renderPanelAvisos() {
+  const proximos = turnosProximos();
+  const en24h = proximos.filter(t => t.inicio - new Date() <= 24 * 3600 * 1000).length;
+
+  const badge = $("badgeAvisos");
+  badge.textContent = en24h;
+  badge.hidden = en24h === 0;
+  $("btnAvisos").setAttribute("aria-label", `Próximos turnos: ${en24h} en las próximas 24 horas`);
+
+  $("listaAvisos").innerHTML = proximos.length
+    ? proximos.slice(0, 6).map((t, i) => {
+        const cli = buscarCliente(t.clienteId);
+        const ser = buscarServicio(t.servicioId);
+        return `
+          <div class="card aviso-turno" style="--i:${i}">
+            <div class="hora">${escapar(t.fecha.split("-").reverse().join("/"))} · ${escapar(t.hora)}</div>
+            <small>${escapar(cli.nombre)} · ${escapar(ser.nombre)}</small>
+          </div>`;
+      }).join("")
+    : `<div class="vacio">No hay turnos próximos</div>`;
+
+  const estado = $("estadoPermiso");
+  const btn = $("btnPermiso");
+  if (!("Notification" in window)) {
+    btn.hidden = true;
+    estado.textContent = "Este navegador no permite avisos.";
+  } else if (Notification.permission === "granted") {
+    btn.hidden = true;
+    estado.textContent = `Avisos activados: te avisamos ${MINUTOS_AVISO} minutos antes de cada turno.`;
+  } else if (Notification.permission === "denied") {
+    btn.hidden = true;
+    estado.textContent = "Los avisos están bloqueados. Podés habilitarlos desde la configuración del navegador.";
+  } else {
+    btn.hidden = false;
+    estado.textContent = "Activá los avisos para que te avisemos antes de cada turno.";
+  }
+}
+
+// Usa el service worker cuando está disponible (funciona en Android); si no, la API directa
+async function mostrarAviso(titulo, opciones) {
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    return reg.showNotification(titulo, opciones);
+  } catch (e) {
+    return new Notification(titulo, opciones);
+  }
+}
+
+function revisarAvisos() {
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+
+  let avisados = [];
+  try {
+    avisados = JSON.parse(localStorage.getItem(CLAVE_AVISADOS) || "[]");
+  } catch (e) {}
+
+  const ahora = new Date();
+  turnosProximos().forEach(t => {
+    const minutos = Math.round((t.inicio - ahora) / 60000);
+    const clave = `${t.id}-${t.fecha}-${t.hora}`;
+    if (minutos > MINUTOS_AVISO || avisados.includes(clave)) return;
+
+    const cli = buscarCliente(t.clienteId);
+    const ser = buscarServicio(t.servicioId);
+    mostrarAviso(`Turno en ${minutos} min`, {
+      body: `${t.hora} · ${cli.nombre} · ${ser.nombre}`,
+      icon: "assets/icon-192.png",
+      tag: clave,
+    });
+    avisados.push(clave);
+  });
+
+  try {
+    localStorage.setItem(CLAVE_AVISADOS, JSON.stringify(avisados.slice(-200)));
+  } catch (e) {}
+}
+
+async function pedirPermiso() {
+  if (!("Notification" in window)) return;
+  const respuesta = await Notification.requestPermission();
+  renderPanelAvisos();
+  if (respuesta === "granted") {
+    toast("Avisos activados");
+    revisarAvisos();
+  } else {
+    toast("No se activaron los avisos", "error");
+  }
+}
+
+function iniciarAvisos() {
+  $("btnAvisos").addEventListener("click", () => {
+    const panel = $("panelAvisos");
+    const abrir = panel.hidden;
+    panel.hidden = !abrir;
+    $("btnAvisos").setAttribute("aria-expanded", String(abrir));
+    if (abrir) renderPanelAvisos();
+  });
+  $("btnPermiso").addEventListener("click", pedirPermiso);
+
+  renderPanelAvisos();
+  revisarAvisos();
+  setInterval(() => {
+    revisarAvisos();
+    renderPanelAvisos();
+  }, 60000);
+}
+
+// ============================================================
 //  13. INICIO
 // ============================================================
 function iniciar() {
@@ -1294,6 +1419,7 @@ function iniciar() {
   $("saludo").textContent = saludoSegunHora();
   cargarAjustes();
   iniciarEventos();
+  iniciarAvisos();
 
   // Muestra placeholders un instante mientras se arma la pantalla
   mostrarEsqueleto();
