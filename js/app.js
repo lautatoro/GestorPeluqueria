@@ -6,7 +6,7 @@
 // ============================================================
 
 const CLAVE_STORAGE = "turnosPeluKB";
-const TEMA_POR_DEFECTO = { primario: "#8b5a3c", fondo: "#f6f3f0" };
+const TEMA_POR_DEFECTO = { primario: "#1976b2", fondo: "#f4f7fb" };
 const FONDO_OSCURO = "#14110f";
 const TEXTO_CLARO = "#1f1a17";
 const HEX_VALIDO = /^#[0-9a-f]{6}$/i;
@@ -394,6 +394,9 @@ const fechaISO = d =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const hoyISO = () => fechaISO(new Date());
 const pesos = n => "$ " + Number(n || 0).toLocaleString("es-AR");
+// Iniciales para el avatar de cada cliente: "Ana García" -> "AG"
+const iniciales = nombre =>
+  String(nombre || "").trim().split(/\s+/).slice(0, 2).map(p => p[0] || "").join("").toUpperCase();
 const nuevoId = () => Date.now() + Math.floor(Math.random() * 1000);
 
 // Convierte "AAAA-MM-DD" a Date local
@@ -989,10 +992,13 @@ function renderClientes() {
     return `
       <div class="card" style="--i:${i}">
         <div class="fila-card">
+          <div class="cliente-info">
+            <span class="avatar-iniciales" aria-hidden="true">${escapar(iniciales(c.nombre))}</span>
           <div>
             <strong>${escapar(c.nombre)}</strong>
             <small>${escapar(c.tel)} · ${visitas} visita(s)</small>
             <small>${etiquetaProximo}</small>
+          </div>
           </div>
           <button class="btn chico peligro" data-accion-cliente="borrar" data-id="${c.id}" type="button">Borrar</button>
         </div>
