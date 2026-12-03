@@ -5,7 +5,7 @@
 //  de versión de CACHE (por ejemplo "turnos-v2") para que los
 //  usuarios reciban la versión nueva.
 // ============================================================
-const CACHE = "turnos-v1";
+const CACHE = "turnos-v2";
 
 const ARCHIVOS = [
   "./",
