@@ -6,7 +6,7 @@
 //  la copia guardada.
 //  Al cambiar CACHE, el celu descarta el caché viejo.
 // ============================================================
-const CACHE = "turnos-v5";
+const CACHE = "turnos-v6";
 
 const ARCHIVOS = [
   "./",
@@ -45,8 +45,11 @@ self.addEventListener("fetch", evento => {
   evento.respondWith(
     fetch(evento.request)
       .then(respuesta => {
-        const copia = respuesta.clone();
-        caches.open(CACHE).then(cache => cache.put(evento.request, copia));
+        // Solo se guardan respuestas completas (200). Las 206 (audio con rangos) no se pueden guardar.
+        if (respuesta.status === 200) {
+          const copia = respuesta.clone();
+          caches.open(CACHE).then(cache => cache.put(evento.request, copia)).catch(() => {});
+        }
         return respuesta;
       })
       .catch(() => caches.match(evento.request).then(enCache => enCache || caches.match("./index.html")))
