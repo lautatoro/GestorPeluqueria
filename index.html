@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#8b5a3c">
+  <meta name="theme-color" content="#1976b2">
   <meta name="color-scheme" content="light">
   <title>Turnos Peluquería</title>
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
@@ -12,6 +12,18 @@
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
+
+  <!-- PANTALLA DE CARGA -->
+  <div class="splash" id="splash" aria-hidden="true">
+    <div class="splash-logo">
+      <svg viewBox="0 0 64 64" class="splash-tijeras">
+        <g class="mitad-a"><circle cx="18" cy="46" r="8"/><path d="M50 10 20 40"/></g>
+        <g class="mitad-b"><circle cx="46" cy="46" r="8"/><path d="M14 10 44 40"/></g>
+      </svg>
+    </div>
+    <p class="splash-nombre">Turnos Peluquería</p>
+    <div class="splash-barra"><i></i></div>
+  </div>
 
   <a class="saltar" href="#contenido">Saltar al contenido</a>
 
@@ -185,7 +197,8 @@
 
         <p class="campo-etiqueta">Combinaciones rápidas</p>
         <div class="presets">
-          <button type="button" class="preset" data-primario="#8b5a3c" data-fondo="#f6f3f0" style="--p:#8b5a3c;--f:#f6f3f0">Clásico</button>
+          <button type="button" class="preset" data-primario="#1976b2" data-fondo="#f4f7fb" style="--p:#1976b2;--f:#f4f7fb">Azul</button>
+          <button type="button" class="preset" data-primario="#8b5a3c" data-fondo="#f6f3f0" style="--p:#8b5a3c;--f:#f6f3f0">Marrón</button>
           <button type="button" class="preset" data-primario="#e0558a" data-fondo="#fdf2f6" style="--p:#e0558a;--f:#fdf2f6">Rosa</button>
           <button type="button" class="preset" data-primario="#1f9d7a" data-fondo="#eefaf6" style="--p:#1f9d7a;--f:#eefaf6">Menta</button>
           <button type="button" class="preset" data-primario="#6d4cff" data-fondo="#f3f1ff" style="--p:#6d4cff;--f:#f3f1ff">Violeta</button>
@@ -276,6 +289,16 @@
   <div id="toasts" class="toasts" aria-live="polite"></div>
 
   <script src="js/app.js"></script>
+  <script>
+    // Oculta la pantalla de carga cuando la app está lista (mínimo 1,2 s para que se vea)
+    window.addEventListener("load", () => {
+      const splash = document.getElementById("splash");
+      setTimeout(() => {
+        splash.classList.add("oculto");
+        splash.addEventListener("transitionend", () => splash.remove(), { once: true });
+      }, 1200);
+    });
+  </script>
   <script>
     // Registra el service worker para uso sin conexión (solo en HTTPS o localhost)
     if ("serviceWorker" in navigator) {
