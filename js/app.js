@@ -21,6 +21,7 @@ function datosIniciales() {
     negocio: {
       nombre: "Mi Peluquería",
       plantilla: "Hola {cliente}! Te recordamos tu turno de {servicio} hoy a las {hora}. ¡Te esperamos en {negocio}! ✂️",
+      tono: "tono-1",
     },
     tema: { ...TEMA_POR_DEFECTO },
     modo: "claro",
@@ -378,7 +379,7 @@ function validarFormNegocio() {
     primero = primero || plantilla;
   }
   if (primero) { primero.focus(); return null; }
-  return { nombre: nombre.value.trim(), plantilla: plantilla.value.trim() };
+  return { nombre: nombre.value.trim(), plantilla: plantilla.value.trim(), tono: $("negocioTono").value };
 }
 
 // Mientras el usuario corrige un campo, se quita su error
@@ -545,14 +546,16 @@ async function borrarServicio(id) {
 function cargarAjustes() {
   $("negocioNombre").value = db.negocio.nombre;
   $("negocioPlantilla").value = db.negocio.plantilla;
+  $("negocioTono").value = db.negocio.tono;
   $("tituloNegocio").textContent = db.negocio.nombre;
   cargarColoresEnFormulario();
   aplicarTema();
 }
 
-function guardarAjustes({ nombre, plantilla }) {
+function guardarAjustes({ nombre, plantilla, tono }) {
   db.negocio.nombre = nombre;
   db.negocio.plantilla = plantilla;
+  db.negocio.tono = TONOS.some(t => t.id === tono) ? tono : "tono-1";
   guardarDatos();
   cargarAjustes();
   toast("Datos guardados");
@@ -1195,6 +1198,7 @@ function iniciarEventos() {
     const datos = validarFormNegocio();
     if (datos) guardarAjustes(datos);
   });
+  $("probarTono").addEventListener("click", () => reproducirTono($("negocioTono").value));
 
   // Ajustes: apariencia
   $("modoOscuro").addEventListener("change", e => cambiarModo(e.target.checked));
@@ -1339,8 +1343,29 @@ function renderPanelAvisos() {
   }
 }
 
+// Tonos disponibles: los archivos están en assets/ y se eligen en Ajustes
+const TONOS = [
+  { id: "tono-1", nombre: "Tono 1", archivo: "assets/tono-1.mp3" },
+  { id: "tono-2", nombre: "Tono 2", archivo: "assets/tono-2.mp3" },
+  { id: "tono-3", nombre: "Tono 3", archivo: "assets/tono-3.mp3" },
+];
+
+let audioTono = null;
+
+function reproducirTono(id) {
+  const tono = TONOS.find(t => t.id === id) || TONOS[0];
+  try {
+    if (!audioTono || audioTono.src.indexOf(tono.archivo) === -1) {
+      audioTono = new Audio(tono.archivo);
+    }
+    audioTono.currentTime = 0;
+    audioTono.play().catch(() => {});
+  } catch (e) {}
+}
+
 // Usa el service worker cuando está disponible (funciona en Android); si no, la API directa
 async function mostrarAviso(titulo, opciones) {
+  reproducirTono(db.negocio.tono);
   try {
     const reg = await navigator.serviceWorker.ready;
     return reg.showNotification(titulo, opciones);
