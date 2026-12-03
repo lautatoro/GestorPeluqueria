@@ -911,10 +911,107 @@ html[data-modo="oscuro"] .cobro-fila img { filter: invert(1); }
   background: var(--primario-suave);
 }
 
+/* ---------- Encabezado compacto con campana de avisos ---------- */
+.top {
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  padding: var(--s3) var(--s4);
+  padding-top: calc(var(--s3) + env(safe-area-inset-top));
+  border-radius: 0 0 var(--radio-lg) var(--radio-lg);
+  box-shadow: 0 14px 26px -18px rgba(15, 79, 125, .7);
+}
+.top::before { display: none; }
+.top-logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  flex-shrink: 0;
+  box-shadow: 0 6px 14px -6px rgba(0, 0, 0, .4);
+}
+.top-info { flex: 1; min-width: 0; }
+.top h1 {
+  margin-top: 0;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-heavy);
+  color: #fff;
+  text-shadow: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  animation: entrar .5s var(--ease) both;
+}
+.saludo { opacity: .85; }
+.logo, .burbujas, .ola { display: none; }
+main { margin-top: var(--s3); }
+
+.campana {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .2);
+  color: #fff;
+  cursor: pointer;
+  transition: transform .15s var(--ease), background .2s;
+}
+.campana:hover { background: rgba(255, 255, 255, .3); }
+.campana:active { transform: scale(.92); }
+.campana svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radio-pill);
+  background: #fff;
+  color: var(--primario);
+  font-size: 11px;
+  font-weight: var(--fw-heavy);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .25);
+}
+.badge[hidden] { display: none; }
+
+.panel-avisos {
+  margin: var(--s3) var(--s4) 0;
+  padding: var(--s4);
+  background: var(--superficie);
+  border-radius: var(--radio-lg);
+  box-shadow: var(--sombra);
+  animation: entrar .4s var(--ease) both;
+}
+.panel-avisos[hidden] { display: none; }
+.panel-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s2);
+}
+.panel-avisos .nota { margin-top: var(--s2); }
+.panel-avisos .lista { margin-top: var(--s3); }
+.aviso-turno .hora { font-size: var(--fs-md); }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: .01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: .01ms !important;
   }
-                  }
+}
