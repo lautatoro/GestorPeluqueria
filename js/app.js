@@ -951,7 +951,7 @@ function renderAgenda() {
     const msg = armarMensaje(cli, ser, t.hora);
 
     return `
-      <div class="card" style="--i:${i}">
+      <div class="card turno estado-${escapar(t.estado)}" style="--i:${i}">
         <div class="hora">${escapar(t.hora)} — ${escapar(cli.nombre)}</div>
         <small>${escapar(ser.nombre)} · ${pesos(ser.precio)} · ${escapar(t.estado)}${t.estado === "hecho" ? ` · ${etiquetaMetodo(t.metodoPago)}` : ""}</small>
         <div class="acciones">
