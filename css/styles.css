@@ -788,6 +788,23 @@ main {
 /* En modo oscuro, los íconos negros se invierten para que se vean */
 html[data-modo="oscuro"] .opcion-pago img { filter: invert(1); }
 
+/* Modo oscuro: tarjetas con leve elevación y borde sutil, en vez de un negro plano */
+html[data-modo="oscuro"] .card,
+html[data-modo="oscuro"] .kpi,
+html[data-modo="oscuro"] .panel-avisos {
+  border: 1px solid color-mix(in srgb, var(--borde) 70%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04), 0 14px 28px -18px rgba(0, 0, 0, .8);
+}
+html[data-modo="oscuro"] .campo input,
+html[data-modo="oscuro"] .campo select,
+html[data-modo="oscuro"] .campo textarea {
+  border-color: var(--borde);
+}
+html[data-modo="oscuro"] .tabs {
+  background: color-mix(in srgb, var(--superficie) 92%, transparent);
+  border-top: 1px solid var(--borde);
+}
+
 .chip.efectivo { background: #e6f6e9; color: #1b6b35; }
 .chip.transferencia { background: #e4eefc; color: #1d4fa3; }
 html[data-modo="oscuro"] .chip.efectivo { background: #1d3a25; color: #9be3ae; }
@@ -1058,6 +1075,47 @@ main { margin-top: var(--s3); }
   0%, 100% { opacity: 1; }
   50% { opacity: .55; }
 }
+
+/* ---------- Bienvenida (primer uso) ---------- */
+.bienvenida {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: var(--s4);
+  background: rgba(10, 20, 35, .55);
+  backdrop-filter: blur(6px);
+  animation: fundido .3s ease both;
+}
+.bienvenida[hidden] { display: none; }
+.bienvenida-caja {
+  width: min(100%, 380px);
+  padding: var(--s6) var(--s5) var(--s5);
+  background: var(--superficie);
+  border-radius: var(--radio-lg);
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .5);
+  animation: zoomIn .4s var(--ease) both;
+}
+.bienvenida-pasos { display: flex; gap: 8px; justify-content: center; margin-bottom: var(--s5); }
+.punto {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radio-pill);
+  background: var(--neutro);
+  transition: width .35s var(--ease), background-color .35s;
+}
+.punto.activo { width: 26px; background: var(--primario); }
+.bpaso { display: none; text-align: center; }
+.bpaso.activo { display: block; animation: entrar .45s var(--ease) both; }
+.bpaso h2 { font-size: var(--fs-xl); font-weight: var(--fw-heavy); letter-spacing: -0.02em; margin-bottom: var(--s2); }
+.bpaso p { color: var(--texto-suave); font-size: var(--fs-sm); line-height: 1.5; margin-bottom: var(--s4); }
+.bpaso input[type="text"],
+.bpaso input:not([type]) { width: 100%; text-align: center; font-size: var(--fs-md); }
+.bpaso input[type="color"] { width: 84px; height: 84px; padding: 0; border: none; border-radius: 50%; cursor: pointer; background: none; }
+.bienvenida-acciones { display: flex; justify-content: space-between; gap: var(--s3); margin-top: var(--s5); }
+.bienvenida-acciones .btn { flex: 1; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ---------- Pulido visual y animaciones ---------- */
 .card,
