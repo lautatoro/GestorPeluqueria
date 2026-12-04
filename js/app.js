@@ -406,6 +406,11 @@ function parsearISO(s) {
   return new Date(y, m - 1, d);
 }
 
+// Estado vacío con título y ayuda; el ícono lo pone el CSS (.vacio::before)
+function vacio(titulo, detalle) {
+  return `<div class="vacio"><strong>${escapar(titulo)}</strong><small>${escapar(detalle)}</small></div>`;
+}
+
 function escapar(texto) {
   const div = document.createElement("div");
   div.textContent = texto == null ? "" : String(texto);
@@ -753,7 +758,7 @@ function renderRecordatorios() {
     .sort((a, b) => a.hora.localeCompare(b.hora));
 
   if (!lista.length) {
-    contenedor.innerHTML = `<div class="vacio">No hay turnos para mañana</div>`;
+    contenedor.innerHTML = vacio("No hay turnos para mañana", "Cuando agendes un turno para mañana, aparecerá acá.");
     return;
   }
 
@@ -871,7 +876,7 @@ function renderReportes() {
 
   const topHtml = m.top.length
     ? m.top.map(s => `<div class="fila-top"><span>${escapar(s.nombre)}</span><strong>${s.cantidad} corte(s)</strong></div>`).join("")
-    : `<div class="vacio">Sin cortes hechos en este período</div>`;
+    : vacio("Sin cortes hechos", "Los cortes marcados como hechos en este período aparecen acá.");
 
   $("reporteContenido").innerHTML = `
     <div class="kpis">
@@ -941,7 +946,7 @@ function renderAgenda() {
     Transferencia: <strong>${pesos(sumaMetodo(turnosDia, "transferencia"))}</strong>`;
 
   if (!turnosDia.length) {
-    contenedor.innerHTML = `<div class="vacio">No hay turnos para este día</div>`;
+    contenedor.innerHTML = vacio("No hay turnos para este día", "Tocá Nuevo para agendar el primero.");
     return;
   }
 
@@ -969,7 +974,7 @@ function renderClientes() {
   const contenedor = $("listaClientes");
 
   if (!db.clientes.length) {
-    contenedor.innerHTML = `<div class="vacio">Todavía no hay clientes</div>`;
+    contenedor.innerHTML = vacio("Todavía no hay clientes", "Agregá tu primera clienta o cliente desde el formulario de arriba.");
     return;
   }
 
@@ -978,7 +983,7 @@ function renderClientes() {
     c.nombre.toLowerCase().includes(termino) || String(c.tel).includes(termino));
 
   if (!coincidencias.length) {
-    contenedor.innerHTML = `<div class="vacio">No hay clientes que coincidan</div>`;
+    contenedor.innerHTML = vacio("No hay clientes que coincidan", "Probá con otro nombre o teléfono.");
     return;
   }
 
@@ -1013,7 +1018,7 @@ function renderServicios() {
   const contenedor = $("listaServicios");
 
   if (!db.servicios.length) {
-    contenedor.innerHTML = `<div class="vacio">No hay servicios cargados</div>`;
+    contenedor.innerHTML = vacio("No hay servicios cargados", "Cargá los servicios con su precio y duración.");
     return;
   }
 
@@ -1324,7 +1329,7 @@ function renderPanelAvisos() {
             <small>${escapar(cli.nombre)} · ${escapar(ser.nombre)}</small>
           </div>`;
       }).join("")
-    : `<div class="vacio">No hay turnos próximos</div>`;
+    : vacio("No hay turnos próximos", "Acá verás los próximos turnos pendientes.");
 
   const estado = $("estadoPermiso");
   const btn = $("btnPermiso");
