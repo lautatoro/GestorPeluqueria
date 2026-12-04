@@ -7,7 +7,7 @@
 
 const CLAVE_STORAGE = "turnosPeluKB";
 const TEMA_POR_DEFECTO = { primario: "#1976b2", fondo: "#f4f7fb" };
-const FONDO_OSCURO = "#14110f";
+const FONDO_OSCURO = "#0e1420";
 const TEXTO_CLARO = "#1f1a17";
 const HEX_VALIDO = /^#[0-9a-f]{6}$/i;
 const REGEX_TEL = /^\d{8,13}$/;
@@ -145,8 +145,8 @@ function aplicarTema() {
     estilo.setProperty("--input-fondo", mezclar(fondo, "#ffffff", 0.05));
     estilo.setProperty("--neutro", mezclar(fondo, "#ffffff", 0.14));
     estilo.setProperty("--borde", mezclar(fondo, "#ffffff", 0.2));
-    estilo.setProperty("--texto", "#f5f1ee");
-    estilo.setProperty("--texto-suave", "#c2b8b0");
+    estilo.setProperty("--texto", "#eef2f8");
+    estilo.setProperty("--texto-suave", "#9aa6b8");
   } else {
     estilo.setProperty("--superficie", "#ffffff");
     estilo.setProperty("--input-fondo", "#fcfbfa");
@@ -1441,6 +1441,59 @@ function iniciarAvisos() {
 // ============================================================
 //  13. INICIO
 // ============================================================
+// ============================================================
+//  12d. BIENVENIDA (solo primer uso)
+// ============================================================
+const CLAVE_BIENVENIDA = "turnosBienvenidaVista";
+let pasoBienvenida = 1;
+const TOTAL_PASOS = 3;
+
+function necesitaBienvenida() {
+  let vista = false;
+  try { vista = localStorage.getItem(CLAVE_BIENVENIDA) === "si"; } catch (e) {}
+  return !vista && db.clientes.length === 0 && db.turnos.length === 0 && db.negocio.nombre === "Mi Peluquería";
+}
+
+function irPasoBienvenida(n) {
+  pasoBienvenida = n;
+  document.querySelectorAll(".bpaso").forEach(s => s.classList.toggle("activo", Number(s.dataset.paso) === n));
+  document.querySelectorAll(".punto").forEach((p, i) => p.classList.toggle("activo", i < n));
+  $("bSiguiente").textContent = n === TOTAL_PASOS ? "Empezar" : "Siguiente";
+  $("bOmitir").hidden = n === TOTAL_PASOS;
+  const campo = document.querySelector(`.bpaso[data-paso="${n}"] input`);
+  if (campo) setTimeout(() => campo.focus(), 250);
+}
+
+function cerrarBienvenida(guardar) {
+  if (guardar) {
+    const nombre = $("bNombre").value.trim();
+    if (nombre) db.negocio.nombre = nombre;
+    guardarApariencia($("bColor").value, db.tema.fondo);
+    guardarDatos();
+    cargarAjustes();
+    toast("¡Listo! Tu negocio está configurado");
+  }
+  try { localStorage.setItem(CLAVE_BIENVENIDA, "si"); } catch (e) {}
+  $("bienvenida").hidden = true;
+}
+
+function iniciarBienvenida() {
+  $("bienvenida").hidden = false;
+  irPasoBienvenida(1);
+  $("bSiguiente").addEventListener("click", () => {
+    if (pasoBienvenida < TOTAL_PASOS) irPasoBienvenida(pasoBienvenida + 1);
+    else cerrarBienvenida(true);
+  });
+  $("bOmitir").addEventListener("click", () => cerrarBienvenida(false));
+  $("bienvenida").addEventListener("keydown", e => {
+    if (e.key === "Escape") cerrarBienvenida(false);
+    if (e.key === "Enter" && e.target.tagName === "INPUT" && pasoBienvenida < TOTAL_PASOS) {
+      e.preventDefault();
+      irPasoBienvenida(pasoBienvenida + 1);
+    }
+  });
+}
+
 function iniciar() {
   cargarDatos();
   $("filtroFecha").value = hoyISO();
@@ -1456,6 +1509,7 @@ function iniciar() {
   setTimeout(() => {
     document.querySelectorAll("[aria-busy]").forEach(el => el.removeAttribute("aria-busy"));
     render();
+    if (necesitaBienvenida()) iniciarBienvenida();
   }, 450);
 }
 
