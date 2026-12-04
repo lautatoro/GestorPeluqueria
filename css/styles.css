@@ -489,7 +489,11 @@ main {
 .card .fila-card { display: flex; justify-content: space-between; align-items: center; gap: var(--s2); }
 .acciones { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s3); }
 
-.vacio { text-align: center; color: var(--texto-suave); font-size: var(--fs-sm); padding: 44px 0; animation: entrar .5s var(--ease) both; }
+.vacio { text-align: center; color: var(--texto-suave); font-size: var(--fs-sm); padding: 36px var(--s4); animation: entrar .5s var(--ease) both; }
+.vacio strong { display: block; font-size: var(--fs-md); font-weight: var(--fw-heavy); color: var(--texto); margin-bottom: 4px; }
+.vacio small { display: block; line-height: 1.5; max-width: 260px; margin: 0 auto; }
+.tab svg { stroke-width: 1.8; }
+.tab.activo svg { stroke-width: 2.2; }
 .vacio::before {
   content: "";
   display: block;
