@@ -264,6 +264,41 @@
   </nav>
 
   <!-- DIÁLOGO DE CONFIRMACIÓN -->
+  <!-- Bienvenida: solo aparece en el primer uso -->
+  <div class="bienvenida" id="bienvenida" hidden role="dialog" aria-modal="true" aria-labelledby="bienvenidaTitulo">
+    <div class="bienvenida-caja">
+      <div class="bienvenida-pasos" aria-hidden="true">
+        <span class="punto activo"></span><span class="punto"></span><span class="punto"></span>
+      </div>
+
+      <section class="bpaso activo" data-paso="1">
+        <h2 id="bienvenidaTitulo">Bienvenida/o</h2>
+        <p>¿Cómo se llama tu negocio?</p>
+        <label class="campo"><span class="sr-only">Nombre del negocio</span>
+          <input id="bNombre" placeholder="Ej: Peluquería Lu" maxlength="40" autocomplete="organization">
+        </label>
+      </section>
+
+      <section class="bpaso" data-paso="2">
+        <h2>Elegí tu color</h2>
+        <p>Es el color principal de la app. Lo podés cambiar cuando quieras en Ajustes.</p>
+        <label class="campo"><span class="sr-only">Color principal</span>
+          <input type="color" id="bColor" value="#1976b2">
+        </label>
+      </section>
+
+      <section class="bpaso" data-paso="3">
+        <h2>Todo listo</h2>
+        <p>Ya podés agendar tu primer turno desde la pestaña Nuevo.</p>
+      </section>
+
+      <div class="bienvenida-acciones">
+        <button class="btn sec" id="bOmitir" type="button">Omitir</button>
+        <button class="btn primario" id="bSiguiente" type="button">Siguiente</button>
+      </div>
+    </div>
+  </div>
+
   <div class="modal" id="modal" hidden>
     <div class="modal-caja" role="alertdialog" aria-modal="true" aria-labelledby="modalTexto">
       <div class="modal-icono" aria-hidden="true">!</div>
