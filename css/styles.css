@@ -1008,6 +1008,53 @@ main { margin-top: var(--s3); }
 .panel-avisos .lista { margin-top: var(--s3); }
 .aviso-turno .hora { font-size: var(--fs-md); }
 
+/* ---------- Jerarquía tipográfica y estados de turno ---------- */
+.subtitulo { letter-spacing: -0.01em; }
+.bloque-titulo { letter-spacing: -0.01em; text-transform: none; }
+
+.kpi small {
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semi);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+}
+.kpi strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 24px;
+  font-weight: var(--fw-heavy);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.turno {
+  position: relative;
+  padding-left: calc(var(--s4) + 6px);
+  overflow: hidden;
+}
+.turno::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  background: var(--primario);
+  transition: background-color .3s;
+}
+.turno.estado-hecho::before { background: #2e9d62; }
+.turno.estado-hecho .hora { color: var(--texto-suave); }
+.turno:not(.estado-pendiente):not(.estado-hecho)::before { background: #d9534f; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .turno.estado-pendiente::before { animation: pulso-estado 2.4s ease-in-out infinite; }
+}
+@keyframes pulso-estado {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .55; }
+}
+
 /* ---------- Pulido visual y animaciones ---------- */
 .card,
 .kpi,
