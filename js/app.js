@@ -1546,7 +1546,8 @@ function bytesDeBase64(texto) {
 // Devuelve { exp, id } si el código es auténtico, o null si no lo es
 async function verificarCodigo(codigo) {
   try {
-    const [cuerpo, firma] = codigo.trim().split(".");
+    // Se quitan todos los espacios y saltos de línea, así se puede pegar tal cual viene
+    const [cuerpo, firma] = codigo.replace(/\s+/g, "").split(".");
     if (!cuerpo || !firma) return null;
     const datos = bytesDeBase64(cuerpo);
     const clave = await crypto.subtle.importKey(
@@ -1562,25 +1563,95 @@ async function verificarCodigo(codigo) {
   }
 }
 
+// --- Cuentas (Supabase) ---
+const SUPABASE_URL = "https://xackqpjwglobjkyjtmwg.supabase.co";
+const SUPABASE_CLAVE_PUBLICA = "sb_publishable_1bImNTS0sdVGsU3bPMLOMg_ThpZh1pf";
+const CLAVE_VENCE_CACHE = "turnosVenceCache";
+let supa = null;
+
+function iniciarSupabase() {
+  // Si la librería no cargó (sin internet), la app sigue con el código de acceso
+  if (window.supabase && !supa) {
+    supa = window.supabase.createClient(SUPABASE_URL, SUPABASE_CLAVE_PUBLICA);
+  }
+}
+
+// Devuelve { vence } si hay una cuenta con sesión, o null
+async function revisarCuenta() {
+  if (!supa) return null;
+  try {
+    const { data } = await supa.auth.getSession();
+    if (!data.session) return null;
+    const uid = data.session.user.id;
+    const { data: fila, error } = await supa.from("peluquerias")
+      .select("vence").eq("id", uid).maybeSingle();
+    if (error) throw error;
+    if (!fila) return { sinPeluqueria: true };
+    localStorage.setItem(CLAVE_VENCE_CACHE, JSON.stringify({ uid, vence: fila.vence }));
+    return { vence: fila.vence };
+  } catch (e) {
+    // Sin conexión: se usa la última fecha confirmada
+    try {
+      const cache = JSON.parse(localStorage.getItem(CLAVE_VENCE_CACHE) || "null");
+      if (cache) return { vence: cache.vence };
+    } catch (err) {}
+    return null;
+  }
+}
+
 async function revisarLicencia() {
-  const guardado = localStorage.getItem(CLAVE_LICENCIA) || "";
-  const info = guardado ? await verificarCodigo(guardado) : null;
+  iniciarSupabase();
+  const cuenta = await revisarCuenta();
+  let info = null;
+  let sinPeluqueria = false;
+
+  if (cuenta && cuenta.sinPeluqueria) {
+    sinPeluqueria = true;
+  } else if (cuenta) {
+    info = { exp: cuenta.vence };
+  } else {
+    const guardado = localStorage.getItem(CLAVE_LICENCIA) || "";
+    info = guardado ? await verificarCodigo(guardado) : null;
+  }
+
   licenciaOk = !!info && info.exp >= hoyISO();
   licenciaExp = info ? info.exp : null;
   renderAcceso();
   $("licencia").hidden = licenciaOk;
   if (!licenciaOk) {
-    $("licenciaMensaje").textContent = info
-      ? "Tu cuota venció. Cargá el código del nuevo período para seguir usando la app."
-      : "Cargá tu código de acceso para usar la app.";
+    $("licenciaMensaje").textContent = sinPeluqueria
+      ? "Tu cuenta todavía no tiene una peluquería asociada. Contactá para activarla."
+      : info
+        ? "Tu cuota venció. Contactá para renovar el acceso."
+        : "Cargá tu código de acceso para usar la app.";
   }
   return licenciaOk;
+}
+
+function iniciarLogin() {
+  $("formLogin").addEventListener("submit", async e => {
+    e.preventDefault();
+    const email = $("loginEmail").value.trim();
+    const password = $("loginPassword").value;
+    const error = $("loginError");
+    iniciarSupabase();
+    if (!supa) {
+      error.textContent = "Necesitás conexión a internet para iniciar sesión.";
+      return;
+    }
+    const { error: fallo } = await supa.auth.signInWithPassword({ email, password });
+    if (fallo) {
+      error.textContent = "Email o contraseña incorrectos.";
+      return;
+    }
+    location.reload();
+  });
 }
 
 function iniciarLicencia() {
   $("formLicencia").addEventListener("submit", async e => {
     e.preventDefault();
-    const codigo = $("codigoLicencia").value.trim();
+    const codigo = $("codigoLicencia").value.replace(/\s+/g, "");
     const error = $("licenciaError");
     const info = await verificarCodigo(codigo);
     if (!info) {
