@@ -264,6 +264,23 @@
   </nav>
 
   <!-- DIÁLOGO DE CONFIRMACIÓN -->
+  <!-- Licencia: se muestra cuando no hay un código válido o venció -->
+  <div class="bienvenida" id="licencia" hidden role="dialog" aria-modal="true" aria-labelledby="licenciaTitulo">
+    <div class="bienvenida-caja">
+      <h2 id="licenciaTitulo">Acceso a la app</h2>
+      <p id="licenciaMensaje"></p>
+      <form id="formLicencia" novalidate>
+        <label class="campo"><span class="sr-only">Código de acceso</span>
+          <input id="codigoLicencia" placeholder="Pegá tu código" autocomplete="off" autocapitalize="off" spellcheck="false">
+        </label>
+        <p class="nota error-licencia" id="licenciaError" role="alert"></p>
+        <div class="bienvenida-acciones">
+          <button class="btn primario" type="submit">Activar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Bienvenida: solo aparece en el primer uso -->
   <div class="bienvenida" id="bienvenida" hidden role="dialog" aria-modal="true" aria-labelledby="bienvenidaTitulo">
     <div class="bienvenida-caja">
