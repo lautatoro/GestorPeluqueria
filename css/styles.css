@@ -1117,6 +1117,25 @@ main { margin-top: var(--s3); }
 .bienvenida-acciones .btn { flex: 1; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
+/* ---------- Días de acceso restantes ---------- */
+.acceso-tarjeta { margin-bottom: var(--s4); }
+.barra-acceso {
+  height: 8px;
+  margin-top: var(--s3);
+  border-radius: var(--radio-pill);
+  background: var(--neutro);
+  overflow: hidden;
+}
+.barra-acceso i {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--primario-2), var(--primario));
+  transition: width .8s var(--ease);
+}
+.barra-acceso i.alerta { background: #d9534f; }
+
 /* ---------- Pulido visual y animaciones ---------- */
 .card,
 .kpi,
