@@ -1380,6 +1380,7 @@ async function mostrarAviso(titulo, opciones) {
 }
 
 function revisarAvisos() {
+  if (!licenciaOk) return;
   if (!("Notification" in window) || Notification.permission !== "granted") return;
 
   let avisados = [];
@@ -1494,8 +1495,75 @@ function iniciarBienvenida() {
   });
 }
 
-function iniciar() {
+// ============================================================
+//  12e. LICENCIA (código mensual)
+// ============================================================
+// Clave pública del generador (generar_codigo.py). La privada no va en este proyecto.
+const CLAVE_PUBLICA_B64 = "BJ2hYDjZT1Efh+Bk3cUzEL1yHRQysSp/8RtDZefcFINTVSA4BBvjA+v/Kd5O7U/lSLWBZQWTzK4LcRzaPELy388=";
+const CLAVE_LICENCIA = "turnosLicencia";
+let licenciaOk = false;
+
+function bytesDeBase64(texto) {
+  const s = texto.replace(/-/g, "+").replace(/_/g, "/");
+  const relleno = s.length % 4 ? "=".repeat(4 - (s.length % 4)) : "";
+  return Uint8Array.from(atob(s + relleno), c => c.charCodeAt(0));
+}
+
+// Devuelve { exp, id } si el código es auténtico, o null si no lo es
+async function verificarCodigo(codigo) {
+  try {
+    const [cuerpo, firma] = codigo.trim().split(".");
+    if (!cuerpo || !firma) return null;
+    const datos = bytesDeBase64(cuerpo);
+    const clave = await crypto.subtle.importKey(
+      "raw", bytesDeBase64(CLAVE_PUBLICA_B64),
+      { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
+    const valido = await crypto.subtle.verify(
+      { name: "ECDSA", hash: "SHA-256" }, clave, bytesDeBase64(firma), datos);
+    if (!valido) return null;
+    const info = JSON.parse(new TextDecoder().decode(datos));
+    return info && info.exp ? info : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+async function revisarLicencia() {
+  const guardado = localStorage.getItem(CLAVE_LICENCIA) || "";
+  const info = guardado ? await verificarCodigo(guardado) : null;
+  licenciaOk = !!info && info.exp >= hoyISO();
+  $("licencia").hidden = licenciaOk;
+  if (!licenciaOk) {
+    $("licenciaMensaje").textContent = info
+      ? "Tu cuota venció. Cargá el código del nuevo período para seguir usando la app."
+      : "Cargá tu código de acceso para usar la app.";
+  }
+  return licenciaOk;
+}
+
+function iniciarLicencia() {
+  $("formLicencia").addEventListener("submit", async e => {
+    e.preventDefault();
+    const codigo = $("codigoLicencia").value.trim();
+    const error = $("licenciaError");
+    const info = await verificarCodigo(codigo);
+    if (!info) {
+      error.textContent = "El código no es válido. Revisalo y volvé a intentar.";
+      return;
+    }
+    if (info.exp < hoyISO()) {
+      error.textContent = `Ese código venció el ${info.exp.split("-").reverse().join("/")}.`;
+      return;
+    }
+    localStorage.setItem(CLAVE_LICENCIA, codigo);
+    location.reload();
+  });
+}
+
+async function iniciar() {
   cargarDatos();
+  iniciarLicencia();
+  if (!(await revisarLicencia())) return;
   $("filtroFecha").value = hoyISO();
   $("fecha").min = hoyISO();
   $("fecha").value = hoyISO();
