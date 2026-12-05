@@ -1502,6 +1502,40 @@ function iniciarBienvenida() {
 const CLAVE_PUBLICA_B64 = "BJ2hYDjZT1Efh+Bk3cUzEL1yHRQysSp/8RtDZefcFINTVSA4BBvjA+v/Kd5O7U/lSLWBZQWTzK4LcRzaPELy388=";
 const CLAVE_LICENCIA = "turnosLicencia";
 let licenciaOk = false;
+let licenciaExp = null;
+
+// Días corridos entre hoy y el vencimiento (0 = vence hoy)
+function diasRestantes() {
+  if (!licenciaExp) return null;
+  const ms = parsearISO(licenciaExp) - parsearISO(hoyISO());
+  return Math.round(ms / 86400000);
+}
+
+function renderAcceso() {
+  const dias = diasRestantes();
+  if (dias === null) return;
+  const fin = licenciaExp.split("-").reverse().join("/");
+  const texto = $("textoAcceso");
+  const barra = $("barraAcceso");
+  if (dias < 0) {
+    texto.textContent = `Venció el ${fin}.`;
+    barra.style.width = "0%";
+  } else {
+    texto.textContent = dias === 0
+      ? `Tu acceso vence hoy (${fin}).`
+      : `Te quedan ${dias} ${dias === 1 ? "día" : "días"} de acceso (vence el ${fin}).`;
+    barra.style.width = `${Math.min(100, Math.round((dias / 31) * 100))}%`;
+  }
+  barra.className = dias <= 5 ? "alerta" : "";
+}
+
+// Avisa al abrir la app si el acceso está por vencer
+function avisarVencimiento() {
+  const dias = diasRestantes();
+  if (dias !== null && dias >= 0 && dias <= 5) {
+    toast(dias === 0 ? "Tu acceso vence hoy" : `Tu acceso vence en ${dias} ${dias === 1 ? "día" : "días"}`, "error");
+  }
+}
 
 function bytesDeBase64(texto) {
   const s = texto.replace(/-/g, "+").replace(/_/g, "/");
@@ -1532,6 +1566,8 @@ async function revisarLicencia() {
   const guardado = localStorage.getItem(CLAVE_LICENCIA) || "";
   const info = guardado ? await verificarCodigo(guardado) : null;
   licenciaOk = !!info && info.exp >= hoyISO();
+  licenciaExp = info ? info.exp : null;
+  renderAcceso();
   $("licencia").hidden = licenciaOk;
   if (!licenciaOk) {
     $("licenciaMensaje").textContent = info
@@ -1569,6 +1605,8 @@ async function iniciar() {
   $("fecha").value = hoyISO();
   $("saludo").textContent = saludoSegunHora();
   cargarAjustes();
+  renderAcceso();
+  avisarVencimiento();
   iniciarEventos();
   iniciarAvisos();
 
