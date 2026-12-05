@@ -1,1208 +1,1584 @@
-/* ============================================================
-   TURNOS PELUQUERÍA — sistema de diseño
-   1. Tokens (espacios, tipografía, radios, sombras, colores)
-   2. Base y accesibilidad
-   3. Encabezado, barra inferior y vistas
-   4. Componentes
-   Los colores marcados como "dinámicos" los calcula js/app.js
-   (aplicarTema) a partir de la configuración del negocio.
-   ============================================================ */
-
-/* ---------- 1. TOKENS ---------- */
-:root {
-  /* Espacios: escala de 4 px */
-  --s1: 4px;
-  --s2: 8px;
-  --s3: 12px;
-  --s4: 16px;
-  --s5: 20px;
-  --s6: 24px;
-  --s8: 32px;
-
-  /* Tipografía */
-  --fs-xs: 12px;
-  --fs-sm: 13px;
-  --fs-md: 15px;
-  --fs-lg: 17px;
-  --fs-xl: 22px;
-  --fw-normal: 500;
-  --fw-semi: 600;
-  --fw-bold: 700;
-  --fw-heavy: 800;
-
-  /* Radios */
-  --radio-sm: 12px;
-  --radio-md: 16px;
-  --radio-lg: 22px;
-  --radio-pill: 999px;
-
-  /* Movimiento */
-  --ease: cubic-bezier(.2, .8, .2, 1);
-  --dur: .3s;
-
-  /* Colores dinámicos (los escribe aplicarTema) */
-  --primario: #1976b2;
-  --primario-2: #5aa9dd;
-  --primario-oscuro: #0f4f7d;
-  --primario-suave: #e8f3fb;
-  --primario-texto: #ffffff;
-  --fondo: #f4f7fb;
-  --superficie: #ffffff;
-  --input-fondo: #fcfbfa;
-  --neutro: #efe9e4;
-  --texto: #1f1a17;
-  --texto-suave: #6f655f;
-  --borde: #e3dbd4;
-
-  /* Colores fijos de estado */
-  --verde: #1b7a3e;
-  --verde-suave: #e3f7ea;
-  --rojo: #b03a2e;
-  --rojo-suave: #fde8e6;
-  --peligro: #c0392b;
-
-  --sombra: 0 1px 2px rgba(0, 0, 0, .05), 0 10px 26px -14px rgba(0, 0, 0, .25);
-  --foco: 0 0 0 3px var(--fondo), 0 0 0 5px var(--primario-2);
-}
-
-/* ---------- 2. BASE Y ACCESIBILIDAD ---------- */
-* { box-sizing: border-box; margin: 0; padding: 0; }
-
-html { -webkit-text-size-adjust: 100%; }
-
-body {
-  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  font-size: var(--fs-md);
-  line-height: 1.5;
-  background: var(--fondo);
-  color: var(--texto);
-  max-width: 480px;
-  margin: 0 auto;
-  min-height: 100vh;
-  -webkit-font-smoothing: antialiased;
-  transition: background var(--dur) var(--ease), color var(--dur);
-}
-
-/* Foco visible en todo lo interactivo (navegación con teclado) */
-:focus { outline: none; }
-:focus-visible {
-  outline: 2px solid var(--primario-2);
-  outline-offset: 2px;
-  border-radius: var(--radio-sm);
-}
-
-/* Enlace para saltar al contenido, visible solo con teclado */
-.saltar {
-  position: absolute;
-  left: var(--s4);
-  top: -60px;
-  z-index: 200;
-  padding: var(--s2) var(--s4);
-  border-radius: var(--radio-sm);
-  background: var(--superficie);
-  color: var(--texto);
-  font-weight: var(--fw-bold);
-  text-decoration: none;
-  transition: top var(--dur) var(--ease);
-}
-.saltar:focus { top: var(--s4); }
-
-main { outline: none; }
-
-/* ---------- 3. ENCABEZADO, BARRA Y VISTAS ---------- */
-.top {
-  position: relative;
-  min-height: 170px;
-  padding: 28px 22px 66px;
-  padding-top: calc(28px + env(safe-area-inset-top));
-  color: #fff;
-  overflow: hidden;
-  background: linear-gradient(120deg, var(--primario), var(--primario-oscuro), var(--primario), var(--primario-oscuro));
-  background-size: 300% 300%;
-  animation: degradado 14s ease infinite;
-}
-.top::before {
-  content: "";
-  position: absolute;
-  top: -70px;
-  right: -60px;
-  width: 210px;
-  height: 210px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 255, 255, .22), transparent 70%);
-  animation: flotar 9s ease-in-out infinite;
-}
-@keyframes degradado {
-  0%, 100% { background-position: 0% 50%; }
-  50%      { background-position: 100% 50%; }
-}
-
-.burbujas { position: absolute; inset: 0; pointer-events: none; }
-.burbujas span {
-  position: absolute;
-  bottom: -40px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, .14);
-  animation: subir linear infinite;
-}
-.burbujas span:nth-child(1) { left: 8%;  width: 18px; height: 18px; animation-duration: 7s; }
-.burbujas span:nth-child(2) { left: 46%; width: 10px; height: 10px; animation-duration: 5s; animation-delay: -2s; }
-.burbujas span:nth-child(3) { left: 76%; width: 26px; height: 26px; animation-duration: 9s; animation-delay: -4s; }
-@keyframes subir {
-  0%   { transform: translateY(0);      opacity: 0; }
-  15%  { opacity: 1; }
-  100% { transform: translateY(-220px); opacity: 0; }
-}
-
-.top-info { position: relative; z-index: 1; }
-.saludo {
-  display: inline-block;
-  font-size: var(--fs-sm);
-  letter-spacing: .02em;
-  opacity: .9;
-  animation: entrar .6s .05s var(--ease) both;
-}
-.top h1 {
-  margin-top: var(--s1);
-  font-size: 24px;
-  font-weight: var(--fw-heavy);
-  letter-spacing: -.02em;
-  color: #ffffff;
-  text-shadow: 0 2px 12px rgba(0, 0, 0, .25);
-  animation: entrar .6s var(--ease) both, brillo 4.5s ease-in-out infinite;
-}
-/* Brillo suave en el título: un resplandor que sube y baja, sin cambiar el color del texto */
-@keyframes brillo {
-  0%, 100% { text-shadow: 0 2px 12px rgba(0, 0, 0, .25); }
-  50%      { text-shadow: 0 2px 18px rgba(255, 255, 255, .45); }
-}
-
-.logo {
-  position: absolute;
-  right: 22px;
-  top: calc(28px + env(safe-area-inset-top));
-  z-index: 1;
-  width: 60px;
-  height: 60px;
-  display: grid;
-  place-items: center;
-  border-radius: 20px;
-  background: rgba(255, 255, 255, .16);
-  border: 1px solid rgba(255, 255, 255, .32);
-  box-shadow: 0 12px 26px -12px rgba(0, 0, 0, .45);
-  backdrop-filter: blur(8px);
-  animation: aparecer .8s cubic-bezier(.34, 1.56, .64, 1) .15s both;
-}
-.tijeras {
-  width: 38px;
-  height: 38px;
-  fill: none;
-  stroke: #fff;
-  stroke-width: 4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  overflow: visible;
-}
-.mitad-a, .mitad-b {
-  transform-box: view-box;
-  transform-origin: 32px 27px;
-  animation-duration: 2.8s;
-  animation-timing-function: ease-in-out;
-  animation-iteration-count: infinite;
-}
-.mitad-a { animation-name: abrir-a; }
-.mitad-b { animation-name: abrir-b; }
-@keyframes abrir-a {
-  0%, 55%, 100% { transform: rotate(0deg); }
-  25%           { transform: rotate(-9deg); }
-}
-@keyframes abrir-b {
-  0%, 55%, 100% { transform: rotate(0deg); }
-  25%           { transform: rotate(9deg); }
-}
-@keyframes aparecer {
-  from { opacity: 0; transform: scale(.4) rotate(-25deg); }
-  to   { opacity: 1; transform: none; }
-}
-
-.ola { position: absolute; left: 0; bottom: -1px; width: 100%; height: 44px; display: block; }
-.ola path { fill: var(--fondo); transition: fill var(--dur); }
-.ola .ola-2 { opacity: .5; animation: mover-ola 6s ease-in-out infinite alternate; }
-@keyframes mover-ola {
-  from { transform: translateX(-24px); }
-  to   { transform: translateX(24px); }
-}
-
-main {
-  position: relative;
-  margin-top: -22px;
-  padding: 0 var(--s4) 130px;
-}
-
-.vista { display: none; }
-.vista.activa { display: block; animation: entrar .45s var(--ease) both; }
-
-/* Barra inferior flotante */
-.tabs {
-  position: fixed;
-  left: 50%;
-  bottom: calc(12px + env(safe-area-inset-bottom));
-  transform: translateX(-50%);
-  width: min(452px, calc(100% - 24px));
-  display: flex;
-  justify-content: space-between;
-  gap: 2px;
-  padding: var(--s2);
-  background: var(--superficie);
-  border-radius: 26px;
-  box-shadow: 0 14px 34px -12px rgba(0, 0, 0, .3);
-  z-index: 20;
-  transition: background var(--dur);
-}
-.tab {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  padding: var(--s2) 0 7px;
-  border: none;
-  border-radius: 18px;
-  background: transparent;
-  font: inherit;
-  font-size: 10.5px;
-  font-weight: var(--fw-semi);
-  color: var(--texto-suave);
-  cursor: pointer;
-  transition: background var(--dur) var(--ease), color var(--dur), transform .15s;
-  -webkit-tap-highlight-color: transparent;
-}
-.tab svg {
-  width: 22px;
-  height: 22px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transition: transform .35s var(--ease);
-}
-.tab:active { transform: scale(.92); }
-.tab:hover { color: var(--texto); }
-.tab.activo { color: var(--primario); background: var(--primario-suave); }
-.tab.activo svg { transform: translateY(-2px) scale(1.1); }
-
-/* ---------- 4. COMPONENTES ---------- */
-
-/* Formularios y campos */
-.form {
-  background: var(--superficie);
-  padding: var(--s5);
-  border-radius: var(--radio-lg);
-  box-shadow: var(--sombra);
-  margin-bottom: var(--s4);
-  animation: entrar .5s var(--ease) both;
-}
-.subtitulo { font-size: var(--fs-lg); font-weight: var(--fw-heavy); margin-bottom: var(--s1); }
-.fila { display: flex; gap: var(--s3); }
-.fila .campo { flex: 1; min-width: 0; }
-
-.campo {
-  display: block;
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-semi);
-  color: var(--texto-suave);
-  margin-top: var(--s4);
-}
-.campo input,
-.campo select,
-.campo textarea {
-  display: block;
-  width: 100%;
-  margin-top: var(--s2);
-  padding: 12px 14px;
-  border: 1.5px solid var(--borde);
-  border-radius: var(--radio-sm);
-  font: inherit;
-  font-size: var(--fs-md);
-  color: var(--texto);
-  background: var(--input-fondo);
-  transition: border-color .2s, box-shadow .2s, background .2s;
-  -webkit-appearance: none;
-  appearance: none;
-}
-.campo input[type="color"] { height: 52px; padding: 6px; cursor: pointer; }
-.campo input:hover,
-.campo select:hover,
-.campo textarea:hover { border-color: var(--primario-2); }
-.campo input:focus-visible,
-.campo select:focus-visible,
-.campo textarea:focus-visible {
-  outline: none;
-  border-color: var(--primario);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--primario-2) 28%, transparent);
-}
-.campo select {
-  background-image: linear-gradient(45deg, transparent 50%, var(--texto-suave) 50%),
-                    linear-gradient(135deg, var(--texto-suave) 50%, transparent 50%);
-  background-position: calc(100% - 18px) 55%, calc(100% - 13px) 55%;
-  background-size: 5px 5px;
-  background-repeat: no-repeat;
-  padding-right: 34px;
-}
-
-/* Validación: error debajo del campo */
-.campo.invalido input,
-.campo.invalido select,
-.campo.invalido textarea { border-color: var(--peligro); background: var(--rojo-suave); }
-.error-campo {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: var(--s1);
-  font-size: var(--fs-xs);
-  font-weight: var(--fw-semi);
-  color: var(--peligro);
-}
-.error-campo::before { content: "!"; display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: var(--peligro); color: #fff; font-size: 11px; font-weight: 800; flex-shrink: 0; }
-
-.campo-etiqueta { font-size: var(--fs-sm); font-weight: var(--fw-semi); color: var(--texto-suave); margin-top: var(--s4); }
-.nota { font-size: var(--fs-xs); color: var(--texto-suave); margin-top: var(--s2); line-height: 1.5; }
-
-.form .btn { width: 100%; margin-top: var(--s4); }
-.form .btn + .btn { margin-top: var(--s2); }
-
-/* Interruptor (modo oscuro) */
-.interruptor {
-  display: flex;
-  align-items: center;
-  gap: var(--s3);
-  margin-top: var(--s3);
-  font-size: var(--fs-md);
-  font-weight: var(--fw-semi);
-  cursor: pointer;
-}
-.interruptor input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.pista {
-  position: relative;
-  width: 46px;
-  height: 26px;
-  flex-shrink: 0;
-  border-radius: var(--radio-pill);
-  background: var(--neutro);
-  border: 1px solid var(--borde);
-  transition: background .25s var(--ease);
-}
-.pista::after {
-  content: "";
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, .25);
-  transition: transform .3s var(--ease);
-}
-.interruptor input:checked + .pista { background: var(--primario); border-color: var(--primario); }
-.interruptor input:checked + .pista::after { transform: translateX(20px); }
-.interruptor input:focus-visible + .pista { outline: 2px solid var(--primario-2); outline-offset: 2px; }
-
-/* Presets de color */
-.presets { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--s2); margin-top: var(--s2); }
-.preset {
-  display: flex;
-  align-items: center;
-  gap: var(--s2);
-  padding: 10px 12px;
-  border: 1.5px solid var(--borde);
-  border-radius: 14px;
-  background: var(--input-fondo);
-  font: inherit;
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-semi);
-  color: var(--texto);
-  cursor: pointer;
-  transition: transform .15s var(--ease), border-color .2s;
-}
-.preset::before {
-  content: "";
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  background: linear-gradient(135deg, var(--p) 50%, var(--f) 50%);
-  box-shadow: inset 0 0 0 2px #fff, 0 0 0 1px rgba(0, 0, 0, .1);
-}
-.preset:hover { border-color: var(--primario-2); }
-.preset:active { transform: scale(.96); }
-
-/* Avisos de contraste */
-.avisos { display: grid; gap: var(--s2); margin-top: var(--s3); }
-.aviso {
-  padding: var(--s3);
-  border-radius: var(--radio-sm);
-  background: #fff4d6;
-  color: #6b4a00;
-  font-size: var(--fs-xs);
-  font-weight: var(--fw-semi);
-}
-
-/* Buscador */
-.buscador {
-  display: block;
-  width: 100%;
-  margin-top: var(--s4);
-  padding: 13px 16px;
-  border: 1.5px solid var(--borde);
-  border-radius: var(--radio-pill);
-  font: inherit;
-  font-size: 14px;
-  color: var(--texto);
-  background: var(--superficie);
-  box-shadow: var(--sombra);
-  transition: border-color .2s, box-shadow .2s;
-}
-.buscador::placeholder { color: var(--texto-suave); }
-.buscador:focus-visible { outline: none; border-color: var(--primario); box-shadow: 0 0 0 4px color-mix(in srgb, var(--primario-2) 28%, transparent); }
-
-/* Listas, tarjetas y estados */
-.bloque-titulo { font-size: var(--fs-md); font-weight: var(--fw-heavy); margin: var(--s6) var(--s1) 0; }
-.lista { display: flex; flex-direction: column; gap: var(--s3); margin-top: var(--s3); }
-.card {
-  background: var(--superficie);
-  border-radius: var(--radio-lg);
-  padding: var(--s4);
-  box-shadow: var(--sombra);
-  animation: entrar .45s var(--ease) both;
-  animation-delay: calc(var(--i, 0) * 60ms);
-  transition: transform .25s var(--ease), box-shadow .25s;
-}
-.card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, .05), 0 18px 34px -16px rgba(0, 0, 0, .3);
-}
-.card .hora { font-size: var(--fs-lg); font-weight: var(--fw-heavy); font-variant-numeric: tabular-nums; }
-.card small { display: block; margin-top: 3px; font-size: var(--fs-sm); color: var(--texto-suave); }
-.card .fila-card { display: flex; justify-content: space-between; align-items: center; gap: var(--s2); }
-.acciones { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s3); }
-
-.vacio { text-align: center; color: var(--texto-suave); font-size: var(--fs-sm); padding: 36px var(--s4); animation: entrar .5s var(--ease) both; }
-.vacio strong { display: block; font-size: var(--fs-md); font-weight: var(--fw-heavy); color: var(--texto); margin-bottom: 4px; }
-.vacio small { display: block; line-height: 1.5; max-width: 260px; margin: 0 auto; }
-.tab svg { stroke-width: 1.8; }
-.tab.activo svg { stroke-width: 2.2; }
-.vacio::before {
-  content: "";
-  display: block;
-  width: 52px;
-  height: 52px;
-  margin: 0 auto var(--s2);
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%231976b2' stroke-width='4' stroke-linecap='round'%3E%3Ccircle cx='18' cy='46' r='8'/%3E%3Ccircle cx='46' cy='46' r='8'/%3E%3Cpath d='M50 10 20 40M14 10l30 30'/%3E%3C/svg%3E") center / contain no-repeat;
-  animation: balanceo 2.4s ease-in-out infinite;
-}
-
-/* Skeleton: placeholders mientras se cargan las listas */
-.skeleton {
-  height: 74px;
-  border-radius: var(--radio-lg);
-  background: linear-gradient(90deg, var(--neutro) 25%, var(--superficie) 50%, var(--neutro) 75%);
-  background-size: 200% 100%;
-  animation: cargando 1.2s linear infinite;
-}
-@keyframes cargando {
-  from { background-position: 200% 0; }
-  to   { background-position: -200% 0; }
-}
-
-/* Botones */
-.btn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--s2);
-  padding: 10px var(--s4);
-  border: none;
-  border-radius: var(--radio-pill);
-  font: inherit;
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-bold);
-  color: var(--primario-texto);
-  background: linear-gradient(135deg, var(--primario), var(--primario-oscuro));
-  box-shadow: 0 8px 16px -8px var(--primario);
-  text-align: center;
-  text-decoration: none;
-  cursor: pointer;
-  transition: transform .15s var(--ease), box-shadow .2s, filter .2s;
-  -webkit-tap-highlight-color: transparent;
-}
-.btn:hover { filter: brightness(1.06); }
-.btn:active { transform: scale(.95); }
-.btn.chico { padding: 7px 13px; font-size: var(--fs-xs); }
-.btn.primario { font-size: var(--fs-md); padding: 14px var(--s4); }
-.btn.sec { color: var(--texto); background: var(--neutro); box-shadow: none; }
-.btn.sec:hover { filter: brightness(.97); }
-.btn.wa { color: #fff; background: linear-gradient(135deg, #34d07a, #25d366); box-shadow: 0 8px 16px -8px #25d366; }
-.btn.peligro { color: #fff; background: linear-gradient(135deg, #e46a5e, var(--peligro)); box-shadow: 0 8px 16px -8px var(--peligro); }
-.btn[hidden] { display: none; }
-
-/* Resumen del día */
-.resumen {
-  position: relative;
-  overflow: hidden;
-  margin-top: var(--s3);
-  padding: var(--s4) var(--s5);
-  border-radius: var(--radio-lg);
-  color: var(--primario-texto);
-  font-size: var(--fs-sm);
-  line-height: 1.8;
-  background: linear-gradient(120deg, var(--primario), var(--primario-2));
-  box-shadow: 0 16px 30px -16px var(--primario);
-  animation: entrar .5s var(--ease) both;
-}
-.resumen strong { font-size: 20px; font-weight: var(--fw-heavy); font-variant-numeric: tabular-nums; }
-
-/* Calendario */
-.calendario {
-  background: var(--superficie);
-  border-radius: var(--radio-lg);
-  box-shadow: var(--sombra);
-  padding: var(--s4);
-  margin-bottom: var(--s4);
-  animation: entrar .5s var(--ease) both;
-}
-.cal-head { display: flex; justify-content: space-between; align-items: center; gap: var(--s2); margin-bottom: var(--s3); }
-.cal-head strong { font-size: var(--fs-md); font-weight: var(--fw-heavy); text-transform: capitalize; }
-.cal-semana, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
-.cal-semana span { font-size: var(--fs-xs); font-weight: var(--fw-bold); color: var(--texto-suave); padding: var(--s1) 0; }
-.dia {
-  aspect-ratio: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  border: none;
-  border-radius: var(--radio-sm);
-  background: transparent;
-  font: inherit;
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-semi);
-  color: var(--texto);
-  cursor: pointer;
-  transition: background .2s, transform .15s;
-  -webkit-tap-highlight-color: transparent;
-}
-.dia:hover { background: var(--primario-suave); }
-.dia:active { transform: scale(.9); }
-.dia.otro { opacity: .35; }
-.dia.hoy { box-shadow: inset 0 0 0 1.5px var(--primario); }
-.dia.sel {
-  background: linear-gradient(135deg, var(--primario), var(--primario-oscuro));
-  color: var(--primario-texto);
-  box-shadow: 0 8px 16px -8px var(--primario);
-}
-.pts {
-  font-style: normal;
-  font-size: 9.5px;
-  font-weight: var(--fw-bold);
-  line-height: 14px;
-  padding: 0 5px;
-  border-radius: var(--radio-pill);
-  color: #fff;
-  background: var(--primario-2);
-}
-.dia.sel .pts { background: rgba(255, 255, 255, .28); color: var(--primario-texto); }
-.cal-hoy { width: 100%; margin-top: var(--s3); }
-
-/* Chips de estado */
-.chip {
-  flex-shrink: 0;
-  font-size: 11px;
-  font-weight: var(--fw-bold);
-  padding: 4px 10px;
-  border-radius: var(--radio-pill);
-  background: var(--neutro);
-  color: var(--texto-suave);
-}
-.chip.ok, .chip.sube { background: var(--verde-suave); color: var(--verde); }
-.chip.baja { background: var(--rojo-suave); color: var(--rojo); }
-
-/* Segmentos (reportes) */
-.segmento { display: flex; gap: 4px; margin-top: var(--s3); padding: 4px; border-radius: var(--radio-pill); background: var(--neutro); }
-.seg {
-  flex: 1;
-  padding: var(--s2) 4px;
-  border: none;
-  border-radius: var(--radio-pill);
-  background: transparent;
-  font: inherit;
-  font-size: var(--fs-xs);
-  font-weight: var(--fw-bold);
-  color: var(--texto-suave);
-  cursor: pointer;
-  transition: background .25s var(--ease), color .25s;
-}
-.seg.activo { background: var(--superficie); color: var(--primario); box-shadow: 0 2px 8px -3px rgba(0, 0, 0, .25); }
-
-/* Reportes */
-.kpis { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); margin-top: var(--s4); }
-.kpi {
-  background: var(--superficie);
-  border-radius: var(--radio-lg);
-  box-shadow: var(--sombra);
-  padding: var(--s4);
-  animation: entrar .5s var(--ease) both;
-}
-.kpi small { display: block; font-size: 11.5px; color: var(--texto-suave); font-weight: var(--fw-semi); }
-.kpi strong { display: block; margin-top: var(--s1); font-size: 18px; font-weight: var(--fw-heavy); font-variant-numeric: tabular-nums; }
-.kpi .chip { margin-top: var(--s2); display: inline-block; }
-.barras { display: flex; align-items: flex-end; gap: 4px; height: 130px; margin-top: var(--s4); }
-.barra { flex: 1; height: 100%; display: flex; align-items: flex-end; border-radius: 6px; background: var(--neutro); overflow: hidden; }
-.barra i {
-  display: block;
-  width: 100%;
-  border-radius: 6px 6px 0 0;
-  background: linear-gradient(180deg, var(--primario-2), var(--primario));
-  animation: crecer .7s var(--ease) both;
-  transform-origin: bottom;
-}
-.ejes { display: flex; justify-content: space-between; font-size: 11px; color: var(--texto-suave); margin-top: var(--s2); }
-.fila-top { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--borde); font-size: var(--fs-md); }
-.fila-top:last-child { border-bottom: none; }
-.fila-top strong { font-variant-numeric: tabular-nums; }
-
-/* Notificaciones */
-.toasts {
-  position: fixed;
-  top: calc(14px + env(safe-area-inset-top));
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(440px, calc(100% - 28px));
-  display: flex;
-  flex-direction: column;
-  gap: var(--s2);
-  z-index: 100;
-  pointer-events: none;
-}
-.toast {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 13px var(--s4);
-  border-radius: var(--radio-md);
-  background: #1f1a17;
-  color: #fff;
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-semi);
-  box-shadow: 0 16px 34px -14px rgba(0, 0, 0, .5);
-  animation: toast-entrar .45s var(--ease) both;
-}
-.toast::before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  background: #34d07a;
-  box-shadow: 0 0 0 4px rgba(52, 208, 122, .2);
-}
-.toast.error::before { background: var(--peligro); box-shadow: 0 0 0 4px rgba(192, 57, 43, .25); }
-.toast.salir { animation: toast-salir .35s var(--ease) both; }
-@keyframes toast-entrar { from { opacity: 0; transform: translateY(-14px) scale(.96); } to { opacity: 1; transform: none; } }
-@keyframes toast-salir { to { opacity: 0; transform: translateY(-10px); } }
-
-/* Diálogo de confirmación */
-.modal {
-  position: fixed;
-  inset: 0;
-  z-index: 90;
-  display: grid;
-  place-items: center;
-  padding: var(--s5);
-  background: rgba(20, 14, 10, .45);
-  backdrop-filter: blur(4px);
-  animation: fundido .2s ease both;
-}
-.modal[hidden] { display: none; }
-.modal-caja {
-  width: min(360px, 100%);
-  padding: var(--s6) 22px var(--s5);
-  border-radius: 24px;
-  background: var(--superficie);
-  color: var(--texto);
-  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .5);
-  text-align: center;
-  animation: modal-entrar .3s var(--ease) both;
-}
-.modal-icono {
-  width: 46px;
-  height: 46px;
-  margin: 0 auto var(--s3);
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--primario-suave);
-  color: var(--primario);
-  font-size: 22px;
-  font-weight: var(--fw-heavy);
-}
-.modal-caja p { font-size: var(--fs-md); line-height: 1.5; font-weight: var(--fw-semi); }
-.modal-acciones { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); margin-top: var(--s5); }
-.modal-acciones .btn { width: 100%; }
-@keyframes modal-entrar { from { opacity: 0; transform: translateY(16px) scale(.94); } to { opacity: 1; transform: none; } }
-@keyframes fundido { from { opacity: 0; } to { opacity: 1; } }
-
-/* Animaciones generales */
-@keyframes entrar { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-@keyframes flotar { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-28px, 22px); } }
-@keyframes balanceo { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }
-@keyframes crecer { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-
-/* ---------- Métodos de pago ---------- */
-.modal-titulo { font-size: var(--fs-lg); font-weight: var(--fw-heavy); margin-bottom: var(--s4); }
-.opciones-pago { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); }
-.opcion-pago {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--s2);
-  padding: var(--s5) var(--s3);
-  border: 1.5px solid var(--borde);
-  border-radius: var(--radio-md);
-  background: var(--input-fondo);
-  font: inherit;
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-bold);
-  color: var(--texto);
-  cursor: pointer;
-  transition: transform .15s var(--ease), border-color .2s, background .2s;
-}
-.opcion-pago img { width: 44px; height: 44px; object-fit: contain; }
-.opcion-pago:hover { border-color: var(--primario-2); background: var(--primario-suave); }
-.opcion-pago:active { transform: scale(.95); }
-.modal-cancelar { width: 100%; margin-top: var(--s3); }
-/* En modo oscuro, los íconos negros se invierten para que se vean */
-html[data-modo="oscuro"] .opcion-pago img { filter: invert(1); }
-
-/* Modo oscuro: tarjetas con leve elevación y borde sutil, en vez de un negro plano */
-html[data-modo="oscuro"] .card,
-html[data-modo="oscuro"] .kpi,
-html[data-modo="oscuro"] .panel-avisos {
-  border: 1px solid color-mix(in srgb, var(--borde) 70%, transparent);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04), 0 14px 28px -18px rgba(0, 0, 0, .8);
-}
-html[data-modo="oscuro"] .campo input,
-html[data-modo="oscuro"] .campo select,
-html[data-modo="oscuro"] .campo textarea {
-  border-color: var(--borde);
-}
-html[data-modo="oscuro"] .tabs {
-  background: color-mix(in srgb, var(--superficie) 92%, transparent);
-  border-top: 1px solid var(--borde);
-}
-
-.chip.efectivo { background: #e6f6e9; color: #1b6b35; }
-.chip.transferencia { background: #e4eefc; color: #1d4fa3; }
-html[data-modo="oscuro"] .chip.efectivo { background: #1d3a25; color: #9be3ae; }
-html[data-modo="oscuro"] .chip.transferencia { background: #1c2f4d; color: #9cc2ff; }
-
-.cobro-fila {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s3);
-  padding: var(--s3) 0;
-  border-bottom: 1px solid var(--borde);
-  font-size: var(--fs-md);
-}
-.cobro-fila:last-child { border-bottom: none; }
-.cobro-fila .izq { display: flex; align-items: center; gap: var(--s3); }
-.cobro-fila img { width: 28px; height: 28px; object-fit: contain; }
-html[data-modo="oscuro"] .cobro-fila img { filter: invert(1); }
-.cobro-fila small { display: block; color: var(--texto-suave); font-size: var(--fs-xs); }
-.cobro-fila strong { font-variant-numeric: tabular-nums; }
-
-/* ---------- Aviso de instalación ---------- */
-.banner {
-  display: flex;
-  align-items: center;
-  gap: var(--s3);
-  margin-bottom: var(--s4);
-  padding: var(--s3) var(--s4);
-  border-radius: var(--radio-lg);
-  background: var(--superficie);
-  box-shadow: var(--sombra);
-  animation: entrar .5s var(--ease) both;
-}
-.banner[hidden] { display: none; }
-.banner img { border-radius: 10px; flex-shrink: 0; }
-.banner-texto { flex: 1; min-width: 0; font-size: var(--fs-sm); line-height: 1.4; }
-.banner-texto strong { display: block; font-weight: var(--fw-heavy); }
-.banner-texto span { color: var(--texto-suave); font-size: var(--fs-xs); }
-.banner-cerrar {
-  border: none;
-  background: none;
-  font-size: 22px;
-  line-height: 1;
-  color: var(--texto-suave);
-  cursor: pointer;
-  padding: 0 var(--s1);
-}
-
-/* ---------- Pantalla de carga ---------- */
-.splash {
-  position: fixed;
-  inset: 0;
-  z-index: 300;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--s4);
-  background: linear-gradient(160deg, var(--primario), var(--primario-oscuro));
-  color: #fff;
-  transition: opacity .5s var(--ease), visibility .5s;
-}
-.splash.oculto { opacity: 0; visibility: hidden; }
-.splash-logo {
-  width: 96px;
-  height: 96px;
-  display: grid;
-  place-items: center;
-  border-radius: 28px;
-  background: rgba(255, 255, 255, .16);
-  border: 1px solid rgba(255, 255, 255, .3);
-  box-shadow: 0 20px 40px -18px rgba(0, 0, 0, .45);
-  animation: aparecer .9s cubic-bezier(.34, 1.56, .64, 1) both;
-}
-.splash-tijeras {
-  width: 56px;
-  height: 56px;
-  fill: none;
-  stroke: #fff;
-  stroke-width: 4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  overflow: visible;
-}
-.splash-nombre {
-  font-size: var(--fs-lg);
-  font-weight: var(--fw-heavy);
-  letter-spacing: .01em;
-  animation: entrar .6s .3s var(--ease) both;
-}
-.splash-barra {
-  width: 120px;
-  height: 4px;
-  border-radius: var(--radio-pill);
-  background: rgba(255, 255, 255, .25);
-  overflow: hidden;
-  animation: entrar .4s .4s both;
-}
-.splash-barra i {
-  display: block;
-  width: 40%;
-  height: 100%;
-  border-radius: inherit;
-  background: #fff;
-  animation: cargar 1.1s ease-in-out infinite;
-}
-@keyframes cargar {
-  0%   { transform: translateX(-100%); }
-  100% { transform: translateX(260%); }
-}
-
-/* ---------- Avatar de clientes ---------- */
-.cliente-info { display: flex; align-items: center; gap: var(--s3); min-width: 0; }
-.cliente-info > div { min-width: 0; }
-.avatar-iniciales {
-  flex-shrink: 0;
-  width: 42px;
-  height: 42px;
-  display: grid;
-  place-items: center;
-  border-radius: 14px;
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-heavy);
-  color: var(--primario);
-  background: var(--primario-suave);
-}
-
-/* ---------- Encabezado compacto con campana de avisos ---------- */
-.top {
-  min-height: 0;
-  display: flex;
-  align-items: center;
-  gap: var(--s3);
-  padding: var(--s3) var(--s4);
-  padding-top: calc(var(--s3) + env(safe-area-inset-top));
-  border-radius: 0 0 var(--radio-lg) var(--radio-lg);
-  box-shadow: 0 14px 26px -18px rgba(15, 79, 125, .7);
-}
-.top::before { display: none; }
-.top-logo {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  flex-shrink: 0;
-  box-shadow: 0 6px 14px -6px rgba(0, 0, 0, .4);
-}
-.top-info { flex: 1; min-width: 0; }
-.top h1 {
-  margin-top: 0;
-  font-size: var(--fs-lg);
-  font-weight: var(--fw-heavy);
-  color: #fff;
-  text-shadow: none;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  animation: entrar .5s var(--ease) both;
-}
-.saludo { opacity: .85; }
-.logo, .burbujas, .ola { display: none; }
-main { margin-top: var(--s3); }
-
-.campana {
-  position: relative;
-  width: 44px;
-  height: 44px;
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  border: none;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, .2);
-  color: #fff;
-  cursor: pointer;
-  transition: transform .15s var(--ease), background .2s;
-}
-.campana:hover { background: rgba(255, 255, 255, .3); }
-.campana:active { transform: scale(.92); }
-.campana svg {
-  width: 22px;
-  height: 22px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.badge {
-  position: absolute;
-  top: -4px;
-  right: -4px;
-  min-width: 20px;
-  height: 20px;
-  padding: 0 6px;
-  display: grid;
-  place-items: center;
-  border-radius: var(--radio-pill);
-  background: #fff;
-  color: var(--primario);
-  font-size: 11px;
-  font-weight: var(--fw-heavy);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, .25);
-}
-.badge[hidden] { display: none; }
-
-.panel-avisos {
-  margin: var(--s3) var(--s4) 0;
-  padding: var(--s4);
-  background: var(--superficie);
-  border-radius: var(--radio-lg);
-  box-shadow: var(--sombra);
-  animation: entrar .4s var(--ease) both;
-}
-.panel-avisos[hidden] { display: none; }
-.panel-cabecera {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--s2);
-}
-.panel-avisos .nota { margin-top: var(--s2); }
-.panel-avisos .lista { margin-top: var(--s3); }
-.aviso-turno .hora { font-size: var(--fs-md); }
-
-/* ---------- Jerarquía tipográfica y estados de turno ---------- */
-.subtitulo { letter-spacing: -0.01em; }
-.bloque-titulo { letter-spacing: -0.01em; text-transform: none; }
-
-.kpi small {
-  font-size: var(--fs-xs);
-  font-weight: var(--fw-semi);
-  letter-spacing: .04em;
-  text-transform: uppercase;
-  color: var(--texto-suave);
-}
-.kpi strong {
-  display: block;
-  margin-top: 4px;
-  font-size: 24px;
-  font-weight: var(--fw-heavy);
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-}
-
-.turno {
-  position: relative;
-  padding-left: calc(var(--s4) + 6px);
-  overflow: hidden;
-}
-.turno::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 5px;
-  background: var(--primario);
-  transition: background-color .3s;
-}
-.turno.estado-hecho::before { background: #2e9d62; }
-.turno.estado-hecho .hora { color: var(--texto-suave); }
-.turno:not(.estado-pendiente):not(.estado-hecho)::before { background: #d9534f; }
-
-@media (prefers-reduced-motion: no-preference) {
-  .turno.estado-pendiente::before { animation: pulso-estado 2.4s ease-in-out infinite; }
-}
-@keyframes pulso-estado {
-  0%, 100% { opacity: 1; }
-  50% { opacity: .55; }
-}
-
-/* ---------- Bienvenida (primer uso) ---------- */
-.bienvenida {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  display: grid;
-  place-items: center;
-  padding: var(--s4);
-  background: rgba(10, 20, 35, .55);
-  backdrop-filter: blur(6px);
-  animation: fundido .3s ease both;
-}
-.bienvenida[hidden] { display: none; }
-.bienvenida-caja {
-  width: min(100%, 380px);
-  padding: var(--s6) var(--s5) var(--s5);
-  background: var(--superficie);
-  border-radius: var(--radio-lg);
-  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .5);
-  animation: zoomIn .4s var(--ease) both;
-}
-.bienvenida-pasos { display: flex; gap: 8px; justify-content: center; margin-bottom: var(--s5); }
-.punto {
-  width: 8px;
-  height: 8px;
-  border-radius: var(--radio-pill);
-  background: var(--neutro);
-  transition: width .35s var(--ease), background-color .35s;
-}
-.punto.activo { width: 26px; background: var(--primario); }
-.bpaso { display: none; text-align: center; }
-.bpaso.activo { display: block; animation: entrar .45s var(--ease) both; }
-.bpaso h2 { font-size: var(--fs-xl); font-weight: var(--fw-heavy); letter-spacing: -0.02em; margin-bottom: var(--s2); }
-.bpaso p { color: var(--texto-suave); font-size: var(--fs-sm); line-height: 1.5; margin-bottom: var(--s4); }
-.bpaso input[type="text"],
-.bpaso input:not([type]) { width: 100%; text-align: center; font-size: var(--fs-md); }
-.bpaso input[type="color"] { width: 84px; height: 84px; padding: 0; border: none; border-radius: 50%; cursor: pointer; background: none; }
-.bienvenida-acciones { display: flex; justify-content: space-between; gap: var(--s3); margin-top: var(--s5); }
-.bienvenida-acciones .btn { flex: 1; }
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-
-/* ---------- Pulido visual y animaciones ---------- */
-.card,
-.kpi,
-.cobro-fila,
-.campo input,
-.campo select,
-.campo textarea {
-  transition: transform .25s var(--ease), box-shadow .25s var(--ease), border-color .25s var(--ease), background-color .25s var(--ease);
-}
-.card:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -16px rgba(15, 79, 125, .45); }
-.card:active { transform: scale(.985); }
-.campo input:focus,
-.campo select:focus,
-.campo textarea:focus {
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--primario) 18%, transparent);
-}
-
-.btn {
-  transition: transform .15s var(--ease), box-shadow .2s var(--ease), filter .2s;
-}
-.btn:hover { filter: brightness(1.05); box-shadow: 0 8px 18px -10px var(--primario); }
-.btn:active { transform: scale(.97); }
-
-.tab { transition: color .25s var(--ease), transform .2s var(--ease); }
-.tab:active { transform: scale(.9); }
-.tab svg { transition: transform .3s var(--ease); }
-.tab.activo svg { transform: translateY(-2px) scale(1.08); }
-
-.dia { transition: transform .2s var(--ease), background-color .2s; }
-.dia:hover { transform: scale(1.06); }
-
-/* Entrada escalonada de listas */
-.lista > *,
-.card {
-  animation: entrar .45s var(--ease) backwards;
-  animation-delay: calc(var(--i, 0) * 45ms);
-}
-
-/* Modal y toasts */
-.modal-caja { animation: zoomIn .3s var(--ease) both; }
-.modal:not([hidden]) { animation: fundido .2s ease both; }
-.toast { animation: deslizar .35s var(--ease) both; }
-
-@keyframes zoomIn {
-  from { opacity: 0; transform: scale(.94) translateY(8px); }
-  to   { opacity: 1; transform: none; }
-}
-@keyframes fundido {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-@keyframes deslizar {
-  from { opacity: 0; transform: translateY(12px) scale(.98); }
-  to   { opacity: 1; transform: none; }
-}
-
-/* Esqueleto con brillo animado mientras carga */
-.esqueleto,
-.skeleton {
-  background: linear-gradient(90deg,
-    color-mix(in srgb, var(--superficie) 85%, var(--neutro)) 25%,
-    color-mix(in srgb, var(--superficie) 60%, var(--neutro)) 50%,
-    color-mix(in srgb, var(--superficie) 85%, var(--neutro)) 75%);
-  background-size: 200% 100%;
-  animation: brillo-carga 1.4s ease-in-out infinite;
-}
-@keyframes brillo-carga {
-  from { background-position: 100% 0; }
-  to   { background-position: -100% 0; }
-}
-
-/* Barras del reporte crecen al entrar */
-.barra > span,
-.barra-relleno {
-  transform-origin: bottom;
-  animation: crecer .8s var(--ease) both;
-}
-@keyframes crecer {
-  from { transform: scaleY(0); }
-  to   { transform: scaleY(1); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: .01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: .01ms !important;
+// ============================================================
+//  TURNOS PELUQUERÍA — lógica de la app
+//  Secciones: datos · color y contraste · notificaciones ·
+//  validación · acciones · calendario · recordatorios ·
+//  reportes · render · navegación · eventos · inicio
+// ============================================================
+
+const CLAVE_STORAGE = "turnosPeluKB";
+const TEMA_POR_DEFECTO = { primario: "#1976b2", fondo: "#f4f7fb" };
+const FONDO_OSCURO = "#0e1420";
+const TEXTO_CLARO = "#1f1a17";
+const HEX_VALIDO = /^#[0-9a-f]{6}$/i;
+const REGEX_TEL = /^\d{8,13}$/;
+const $ = id => document.getElementById(id);
+
+// ============================================================
+//  1. DATOS
+// ============================================================
+function datosIniciales() {
+  return {
+    negocio: {
+      nombre: "Mi Peluquería",
+      plantilla: "Hola {cliente}! Te recordamos tu turno de {servicio} hoy a las {hora}. ¡Te esperamos en {negocio}! ✂️",
+      tono: "tono-1",
+    },
+    tema: { ...TEMA_POR_DEFECTO },
+    modo: "claro",
+    servicios: [
+      { id: 1, nombre: "Corte de pelo", precio: 6000, duracion: 30 },
+      { id: 2, nombre: "Corte + barba", precio: 8500, duracion: 45 },
+      { id: 3, nombre: "Color", precio: 18000, duracion: 120 },
+      { id: 4, nombre: "Brushing", precio: 5000, duracion: 40 },
+    ],
+    clientes: [],
+    turnos: [],
+  };
+}
+
+let db = datosIniciales();
+let servicioEditandoId = null;
+let periodoReporte = "semana";
+let mesVisto = null; // { anio, mes } con mes de 0 a 11
+
+function normalizarDb(datos) {
+  const base = datosIniciales();
+  const tema = { ...base.tema, ...(datos.tema || {}) };
+  if (!HEX_VALIDO.test(tema.primario)) tema.primario = TEMA_POR_DEFECTO.primario;
+  if (!HEX_VALIDO.test(tema.fondo)) tema.fondo = TEMA_POR_DEFECTO.fondo;
+  return {
+    negocio: { ...base.negocio, ...(datos.negocio || {}) },
+    tema,
+    modo: datos.modo === "oscuro" ? "oscuro" : "claro",
+    servicios: Array.isArray(datos.servicios) ? datos.servicios : base.servicios,
+    clientes: Array.isArray(datos.clientes) ? datos.clientes : [],
+    turnos: Array.isArray(datos.turnos) ? datos.turnos : [],
+  };
+}
+
+function cargarDatos() {
+  try {
+    const guardado = localStorage.getItem(CLAVE_STORAGE);
+    if (guardado) db = normalizarDb(JSON.parse(guardado));
+  } catch (e) {
+    // Sin almacenamiento disponible: la app funciona sin persistir
   }
 }
+
+function guardarDatos() {
+  try {
+    localStorage.setItem(CLAVE_STORAGE, JSON.stringify(db));
+  } catch (e) {}
+}
+
+// ============================================================
+//  2. COLOR Y CONTRASTE
+// ============================================================
+function hexARgb(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+// Mezcla dos colores: t = 0 devuelve a, t = 1 devuelve b
+function mezclar(a, b, t) {
+  const A = hexARgb(a);
+  const B = hexARgb(b);
+  return "#" + A.map((v, i) =>
+    Math.round(v + (B[i] - v) * t).toString(16).padStart(2, "0")
+  ).join("");
+}
+
+function esOscuro(hex) {
+  const [r, g, b] = hexARgb(hex);
+  return (0.299 * r + 0.587 * g + 0.114 * b) < 140;
+}
+
+// Luminancia relativa según WCAG
+function luminancia(hex) {
+  const [r, g, b] = hexARgb(hex).map(v => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+// Relación de contraste WCAG (de 1:1 a 21:1). Texto normal exige 4,5:1 como mínimo.
+function contraste(a, b) {
+  const [claro, oscuro] = [luminancia(a), luminancia(b)].sort((x, y) => y - x);
+  return (claro + 0.05) / (oscuro + 0.05);
+}
+
+function renderAvisos(lista) {
+  $("avisosContraste").innerHTML = lista
+    .map(texto => `<p class="aviso">${escapar(texto)}</p>`)
+    .join("");
+}
+
+function aplicarTema() {
+  const primario = db.tema.primario;
+  const oscuroActivo = db.modo === "oscuro";
+  const fondo = oscuroActivo ? FONDO_OSCURO : db.tema.fondo;
+  const esFondoOscuro = esOscuro(fondo);
+
+  const colorTextoBoton = contraste(primario, "#ffffff") >= contraste(primario, TEXTO_CLARO)
+    ? "#ffffff"
+    : TEXTO_CLARO;
+  const suave = esFondoOscuro
+    ? mezclar(primario, fondo, 0.7)
+    : mezclar(primario, "#ffffff", 0.88);
+
+  document.documentElement.dataset.modo = db.modo;
+  const estilo = document.documentElement.style;
+  // Le avisa al navegador si la página es clara u oscura, para que no la invierta sola
+  // (con el modo oscuro del celular activado, Chrome y Safari pueden oscurecer el fondo
+  // y dejar el texto oscuro, sin contraste)
+  estilo.colorScheme = esFondoOscuro ? "dark" : "light";
+  estilo.setProperty("--primario", primario);
+  estilo.setProperty("--primario-2", mezclar(primario, "#ffffff", 0.35));
+  estilo.setProperty("--primario-oscuro", mezclar(primario, "#000000", 0.3));
+  estilo.setProperty("--primario-suave", suave);
+  estilo.setProperty("--primario-texto", colorTextoBoton);
+  estilo.setProperty("--fondo", fondo);
+
+  if (esFondoOscuro) {
+    estilo.setProperty("--superficie", mezclar(fondo, "#ffffff", 0.09));
+    estilo.setProperty("--input-fondo", mezclar(fondo, "#ffffff", 0.05));
+    estilo.setProperty("--neutro", mezclar(fondo, "#ffffff", 0.14));
+    estilo.setProperty("--borde", mezclar(fondo, "#ffffff", 0.2));
+    estilo.setProperty("--texto", "#eef2f8");
+    estilo.setProperty("--texto-suave", "#9aa6b8");
+  } else {
+    estilo.setProperty("--superficie", "#ffffff");
+    estilo.setProperty("--input-fondo", "#fcfbfa");
+    estilo.setProperty("--neutro", "#efe9e4");
+    estilo.setProperty("--borde", "#e3dbd4");
+    estilo.setProperty("--texto", TEXTO_CLARO);
+    estilo.setProperty("--texto-suave", "#6f655f");
+  }
+
+  // Avisos de accesibilidad: se comprueba el contraste real de los colores elegidos
+  const avisos = [];
+  const ratioBoton = contraste(primario, colorTextoBoton);
+  if (ratioBoton < 4.5) {
+    avisos.push(`Los botones tienen poco contraste (${ratioBoton.toFixed(1)}:1). Conviene un color principal más oscuro o más claro. El mínimo recomendado es 4,5:1.`);
+  }
+  const ratioPestana = contraste(primario, suave);
+  if (ratioPestana < 4.5) {
+    avisos.push(`La pestaña activa tiene poco contraste (${ratioPestana.toFixed(1)}:1). Probá con otro color principal.`);
+  }
+  renderAvisos(avisos);
+}
+
+// Vista previa sin guardar: aplica los colores del formulario al instante
+function aplicarTemaPrevia(primario, fondo) {
+  const anterior = db.tema;
+  db.tema = { primario, fondo };
+  aplicarTema();
+  db.tema = anterior;
+}
+
+function cargarColoresEnFormulario() {
+  $("colorPrimario").value = db.tema.primario;
+  $("colorFondo").value = db.tema.fondo;
+  $("modoOscuro").checked = db.modo === "oscuro";
+}
+
+// ============================================================
+//  3. NOTIFICACIONES Y DIÁLOGOS
+// ============================================================
+function toast(mensaje, tipo = "ok") {
+  const contenedor = $("toasts");
+  const el = document.createElement("div");
+  el.className = `toast ${tipo}`;
+  el.setAttribute("role", tipo === "error" ? "alert" : "status");
+  el.textContent = mensaje;
+  contenedor.appendChild(el);
+  setTimeout(() => {
+    el.classList.add("salir");
+    el.addEventListener("animationend", () => el.remove(), { once: true });
+  }, 2600);
+}
+
+let teclaModal = null;
+
+// Diálogo propio: devuelve una promesa (true = confirmar, false = cancelar).
+// Atrapa el foco dentro del diálogo y lo cierra con Escape.
+function confirmar(mensaje) {
+  return new Promise(resolve => {
+    const modal = $("modal");
+    const si = $("modalSi");
+    const no = $("modalNo");
+    const focoPrevio = document.activeElement;
+
+    $("modalTexto").textContent = mensaje;
+    modal.hidden = false;
+
+    const cerrar = valor => {
+      modal.hidden = true;
+      si.onclick = null;
+      no.onclick = null;
+      modal.onclick = null;
+      document.removeEventListener("keydown", teclaModal);
+      teclaModal = null;
+      if (focoPrevio && focoPrevio.focus) focoPrevio.focus();
+      resolve(valor);
+    };
+
+    teclaModal = e => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        cerrar(false);
+      } else if (e.key === "Tab") {
+        e.preventDefault();
+        const botones = [no, si];
+        const i = botones.indexOf(document.activeElement);
+        const siguiente = e.shiftKey
+          ? botones[i <= 0 ? botones.length - 1 : i - 1]
+          : botones[(i + 1) % botones.length];
+        siguiente.focus();
+      }
+    };
+
+    document.addEventListener("keydown", teclaModal);
+    si.onclick = () => cerrar(true);
+    no.onclick = () => cerrar(false);
+    modal.onclick = e => { if (e.target === modal) cerrar(false); };
+    si.focus();
+  });
+}
+
+// ============================================================
+//  4. VALIDACIÓN EN LOS FORMULARIOS
+// ============================================================
+function marcarError(campo, mensaje) {
+  const contenedor = campo.closest(".campo");
+  campo.setAttribute("aria-invalid", "true");
+
+  let error = contenedor.querySelector(".error-campo");
+  if (!error) {
+    error = document.createElement("span");
+    error.className = "error-campo";
+    error.id = `${campo.id}-error`;
+    campo.setAttribute("aria-describedby", error.id);
+    contenedor.appendChild(error);
+  }
+  error.textContent = mensaje;
+  contenedor.classList.add("invalido");
+}
+
+function limpiarError(campo) {
+  const contenedor = campo.closest(".campo");
+  campo.removeAttribute("aria-invalid");
+  campo.removeAttribute("aria-describedby");
+  if (!contenedor) return;
+  contenedor.classList.remove("invalido");
+  const error = contenedor.querySelector(".error-campo");
+  if (error) error.remove();
+}
+
+function limpiarErroresForm(form) {
+  form.querySelectorAll("input, select, textarea").forEach(limpiarError);
+}
+
+// Cada validador devuelve los datos limpios, o null si hay errores
+function validarFormCliente() {
+  const form = $("formCliente");
+  limpiarErroresForm(form);
+  const nombre = $("nombreCli");
+  const tel = $("telCli");
+  let primero = null;
+
+  if (!nombre.value.trim()) {
+    marcarError(nombre, "Ingresá el nombre del cliente");
+    primero = nombre;
+  }
+  const telLimpio = tel.value.replace(/[\s-]/g, "");
+  if (!REGEX_TEL.test(telLimpio)) {
+    marcarError(tel, "Ingresá solo números, entre 8 y 13 dígitos");
+    primero = primero || tel;
+  }
+  if (primero) { primero.focus(); return null; }
+  return { nombre: nombre.value.trim(), tel: telLimpio };
+}
+
+function validarFormServicio() {
+  const form = $("formServicio");
+  limpiarErroresForm(form);
+  const nombre = $("servicioNombre");
+  const precio = $("servicioPrecio");
+  const duracion = $("servicioDuracion");
+  let primero = null;
+
+  if (!nombre.value.trim()) {
+    marcarError(nombre, "Ingresá el nombre del servicio");
+    primero = nombre;
+  }
+  if (precio.value === "" || Number(precio.value) < 0) {
+    marcarError(precio, "El precio no puede ser negativo");
+    primero = primero || precio;
+  }
+  const dur = Number(duracion.value);
+  if (duracion.value === "" || dur < 5 || dur > 480) {
+    marcarError(duracion, "Entre 5 y 480 minutos");
+    primero = primero || duracion;
+  }
+  if (primero) { primero.focus(); return null; }
+  return { nombre: nombre.value.trim(), precio: Number(precio.value), duracion: dur };
+}
+
+function validarFormTurno() {
+  const form = $("formTurno");
+  limpiarErroresForm(form);
+  const cliente = $("selCliente");
+  const servicio = $("selServicio");
+  const fecha = $("fecha");
+  const hora = $("hora");
+  let primero = null;
+
+  if (!cliente.value) {
+    marcarError(cliente, db.clientes.length ? "Elegí un cliente" : "Primero cargá un cliente en la pestaña Clientes");
+    primero = cliente;
+  }
+  if (!servicio.value) {
+    marcarError(servicio, db.servicios.length ? "Elegí un servicio" : "Primero cargá un servicio en la pestaña Servicios");
+    primero = primero || servicio;
+  }
+  if (!fecha.value) {
+    marcarError(fecha, "Elegí una fecha");
+    primero = primero || fecha;
+  } else if (fecha.value < hoyISO()) {
+    marcarError(fecha, "La fecha ya pasó. Elegí una fecha de hoy en adelante");
+    primero = primero || fecha;
+  }
+  if (!hora.value) {
+    marcarError(hora, "Elegí una hora");
+    primero = primero || hora;
+  }
+  if (primero) { primero.focus(); return null; }
+  return {
+    clienteId: Number(cliente.value),
+    servicioId: Number(servicio.value),
+    fecha: fecha.value,
+    hora: hora.value,
+  };
+}
+
+function validarFormNegocio() {
+  const form = $("formNegocio");
+  limpiarErroresForm(form);
+  const nombre = $("negocioNombre");
+  const plantilla = $("negocioPlantilla");
+  let primero = null;
+
+  if (!nombre.value.trim()) {
+    marcarError(nombre, "Ingresá el nombre del negocio");
+    primero = nombre;
+  }
+  if (!plantilla.value.trim()) {
+    marcarError(plantilla, "Escribí el mensaje de recordatorio");
+    primero = primero || plantilla;
+  }
+  if (primero) { primero.focus(); return null; }
+  return { nombre: nombre.value.trim(), plantilla: plantilla.value.trim(), tono: $("negocioTono").value };
+}
+
+// Mientras el usuario corrige un campo, se quita su error
+document.addEventListener("input", e => {
+  if (e.target.closest && e.target.closest(".campo.invalido")) limpiarError(e.target);
+});
+
+// ============================================================
+//  5. HELPERS
+// ============================================================
+// Fecha en hora local (toISOString usaría UTC y podría dar el día siguiente de noche)
+const fechaISO = d =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const hoyISO = () => fechaISO(new Date());
+const pesos = n => "$ " + Number(n || 0).toLocaleString("es-AR");
+// Iniciales para el avatar de cada cliente: "Ana García" -> "AG"
+const iniciales = nombre =>
+  String(nombre || "").trim().split(/\s+/).slice(0, 2).map(p => p[0] || "").join("").toUpperCase();
+const nuevoId = () => Date.now() + Math.floor(Math.random() * 1000);
+
+// Convierte "AAAA-MM-DD" a Date local
+function parsearISO(s) {
+  const [y, m, d] = s.split("-").map(Number);
+  return new Date(y, m - 1, d);
+}
+
+// Estado vacío con título y ayuda; el ícono lo pone el CSS (.vacio::before)
+function vacio(titulo, detalle) {
+  return `<div class="vacio"><strong>${escapar(titulo)}</strong><small>${escapar(detalle)}</small></div>`;
+}
+
+function escapar(texto) {
+  const div = document.createElement("div");
+  div.textContent = texto == null ? "" : String(texto);
+  return div.innerHTML;
+}
+
+function linkWhatsApp(tel, texto) {
+  const numero = String(tel).replace(/\D/g, "");
+  return "https://wa.me/54" + numero + "?text=" + encodeURIComponent(texto);
+}
+
+function buscarServicio(id) {
+  return db.servicios.find(s => s.id === id)
+    || { nombre: "(servicio eliminado)", precio: 0, duracion: 0 };
+}
+
+function buscarCliente(id) {
+  return db.clientes.find(c => c.id === id) || { nombre: "(sin cliente)", tel: "" };
+}
+
+function armarMensaje(cliente, servicio, hora) {
+  return db.negocio.plantilla
+    .replaceAll("{cliente}", cliente.nombre)
+    .replaceAll("{servicio}", servicio.nombre)
+    .replaceAll("{hora}", hora)
+    .replaceAll("{negocio}", db.negocio.nombre);
+}
+
+function saludoSegunHora() {
+  const h = new Date().getHours();
+  if (h < 12) return "Buenos días";
+  if (h < 20) return "Buenas tardes";
+  return "Buenas noches";
+}
+
+// ============================================================
+//  6. ACCIONES
+// ============================================================
+
+// --- Turnos ---
+function cambiarEstado(id, estado, metodo) {
+  const turno = db.turnos.find(t => t.id === id);
+  if (!turno) return;
+  turno.estado = estado;
+  if (metodo) turno.metodoPago = metodo;
+  guardarDatos();
+  render();
+}
+
+async function borrarTurno(id) {
+  if (!(await confirmar("¿Borrar este turno?"))) return;
+  db.turnos = db.turnos.filter(t => t.id !== id);
+  guardarDatos();
+  toast("Turno borrado");
+  render();
+}
+
+function hayConflicto(fecha, hora) {
+  return db.turnos.some(t => t.fecha === fecha && t.hora === hora && t.estado === "pendiente");
+}
+
+function alternarConfirmado(id) {
+  const turno = db.turnos.find(t => t.id === id);
+  if (!turno) return;
+  turno.confirmado = !turno.confirmado;
+  guardarDatos();
+  render();
+}
+
+// --- Clientes ---
+async function borrarCliente(id) {
+  const cli = buscarCliente(id);
+  const cantTurnos = db.turnos.filter(t => t.clienteId === id).length;
+  const aviso = cantTurnos
+    ? `¿Borrar a ${cli.nombre} y sus ${cantTurnos} turno(s)?`
+    : `¿Borrar a ${cli.nombre}?`;
+  if (!(await confirmar(aviso))) return;
+  db.clientes = db.clientes.filter(c => c.id !== id);
+  db.turnos = db.turnos.filter(t => t.clienteId !== id);
+  guardarDatos();
+  toast("Cliente borrado");
+  render();
+}
+
+// --- Servicios ---
+function cargarServicioEnFormulario(id) {
+  const s = db.servicios.find(x => x.id === id);
+  if (!s) return;
+  servicioEditandoId = id;
+  $("servicioId").value = s.id;
+  $("servicioNombre").value = s.nombre;
+  $("servicioPrecio").value = s.precio;
+  $("servicioDuracion").value = s.duracion;
+  $("tituloFormServicio").textContent = "Editar servicio";
+  $("cancelarServicio").hidden = false;
+  limpiarErroresForm($("formServicio"));
+  $("servicioNombre").focus();
+}
+
+function resetFormularioServicio() {
+  servicioEditandoId = null;
+  $("formServicio").reset();
+  limpiarErroresForm($("formServicio"));
+  $("servicioId").value = "";
+  $("tituloFormServicio").textContent = "Nuevo servicio";
+  $("cancelarServicio").hidden = true;
+}
+
+function guardarServicio(datos) {
+  if (servicioEditandoId !== null) {
+    const s = db.servicios.find(x => x.id === servicioEditandoId);
+    if (s) Object.assign(s, datos);
+    toast("Servicio actualizado");
+  } else {
+    db.servicios.push({ id: nuevoId(), ...datos });
+    toast("Servicio agregado");
+  }
+  guardarDatos();
+  resetFormularioServicio();
+  render();
+}
+
+async function borrarServicio(id) {
+  const s = buscarServicio(id);
+  const enUso = db.turnos.filter(t => t.servicioId === id).length;
+  const aviso = enUso
+    ? `¿Borrar "${s.nombre}"? Los ${enUso} turno(s) que lo usan quedarán sin servicio asignado.`
+    : `¿Borrar "${s.nombre}"?`;
+  if (!(await confirmar(aviso))) return;
+  db.servicios = db.servicios.filter(x => x.id !== id);
+  if (servicioEditandoId === id) resetFormularioServicio();
+  guardarDatos();
+  toast("Servicio borrado");
+  render();
+}
+
+// --- Ajustes ---
+function cargarAjustes() {
+  $("negocioNombre").value = db.negocio.nombre;
+  $("negocioPlantilla").value = db.negocio.plantilla;
+  $("negocioTono").value = db.negocio.tono;
+  $("tituloNegocio").textContent = db.negocio.nombre;
+  cargarColoresEnFormulario();
+  aplicarTema();
+}
+
+function guardarAjustes({ nombre, plantilla, tono }) {
+  db.negocio.nombre = nombre;
+  db.negocio.plantilla = plantilla;
+  db.negocio.tono = TONOS.some(t => t.id === tono) ? tono : "tono-1";
+  guardarDatos();
+  cargarAjustes();
+  toast("Datos guardados");
+}
+
+function guardarApariencia(primario, fondo) {
+  db.tema = { primario, fondo };
+  guardarDatos();
+  aplicarTema();
+  toast("Apariencia guardada");
+}
+
+function restablecerTema() {
+  db.tema = { ...TEMA_POR_DEFECTO };
+  db.modo = "claro";
+  guardarDatos();
+  cargarColoresEnFormulario();
+  aplicarTema();
+  toast("Colores restablecidos");
+}
+
+function cambiarModo(oscuro) {
+  db.modo = oscuro ? "oscuro" : "claro";
+  guardarDatos();
+  aplicarTema();
+}
+
+function exportarBackup() {
+  $("areaBackup").value = JSON.stringify(db);
+  $("areaBackup").select();
+  toast("Backup generado. Copiá el texto del cuadro.");
+}
+
+async function importarBackup() {
+  const texto = $("areaBackup").value.trim();
+  if (!texto) {
+    toast("Pegá primero el contenido del backup", "error");
+    $("areaBackup").focus();
+    return;
+  }
+  if (!(await confirmar("Esto reemplaza todos los datos actuales. ¿Continuar?"))) return;
+  try {
+    db = normalizarDb(JSON.parse(texto));
+    guardarDatos();
+    cargarAjustes();
+    render();
+    toast("Backup importado");
+  } catch (e) {
+    toast("El texto no es un backup válido", "error");
+  }
+}
+
+async function borrarTodo() {
+  if (!(await confirmar("Se borrarán todos los clientes, turnos, servicios y colores. ¿Seguro?"))) return;
+  db = datosIniciales();
+  guardarDatos();
+  cargarAjustes();
+  resetFormularioServicio();
+  render();
+  toast("Datos borrados");
+}
+
+// ============================================================
+//  7. CALENDARIO
+// ============================================================
+
+// Alinea el mes del calendario con la fecha seleccionada
+function sincronizarMes() {
+  const f = $("filtroFecha").value || hoyISO();
+  const [anio, mes] = f.split("-").map(Number);
+  mesVisto = { anio, mes: mes - 1 };
+}
+
+function moverMes(delta) {
+  const d = new Date(mesVisto.anio, mesVisto.mes + delta, 1);
+  mesVisto = { anio: d.getFullYear(), mes: d.getMonth() };
+  renderCalendario();
+}
+
+function renderCalendario() {
+  if (!mesVisto) sincronizarMes();
+  const { anio, mes } = mesVisto;
+
+  $("calTitulo").textContent =
+    new Date(anio, mes, 1).toLocaleDateString("es-AR", { month: "long", year: "numeric" });
+
+  const conteo = {};
+  db.turnos.forEach(t => { conteo[t.fecha] = (conteo[t.fecha] || 0) + 1; });
+
+  const seleccionado = $("filtroFecha").value;
+  const hoy = hoyISO();
+  const offset = (new Date(anio, mes, 1).getDay() + 6) % 7; // la semana empieza en lunes
+  const celdas = Math.ceil((offset + new Date(anio, mes + 1, 0).getDate()) / 7) * 7;
+
+  let html = "";
+  for (let i = 0; i < celdas; i++) {
+    const d = new Date(anio, mes, i - offset + 1);
+    const fecha = fechaISO(d);
+    const n = conteo[fecha] || 0;
+    const clases = ["dia"];
+    if (d.getMonth() !== mes) clases.push("otro");
+    if (fecha === hoy) clases.push("hoy");
+    if (fecha === seleccionado) clases.push("sel");
+    const etiqueta = `${d.getDate()}: ${n} turno${n === 1 ? "" : "s"}`;
+    html += `
+      <button class="${clases.join(" ")}" data-fecha="${fecha}" aria-label="${etiqueta}"
+              aria-pressed="${fecha === seleccionado}">
+        <span>${d.getDate()}</span>${n ? `<i class="pts" aria-hidden="true">${n}</i>` : ""}
+      </button>`;
+  }
+  $("calGrid").innerHTML = html;
+}
+
+// ============================================================
+//  6b. COBROS (efectivo y transferencia)
+// ============================================================
+const ETIQUETAS_METODO = { efectivo: "Efectivo", transferencia: "Transferencia" };
+
+function etiquetaMetodo(metodo) {
+  return ETIQUETAS_METODO[metodo] || "Sin método";
+}
+
+// Suma los precios de los turnos hechos cobrados con un método dado
+function sumaMetodo(turnos, metodo) {
+  return turnos
+    .filter(t => t.estado === "hecho" && t.metodoPago === metodo)
+    .reduce((suma, t) => suma + buscarServicio(t.servicioId).precio, 0);
+}
+
+// Pregunta cómo se pagó. Devuelve "efectivo", "transferencia" o null si cancelan.
+function elegirMetodo() {
+  return new Promise(resolve => {
+    const modal = $("modalPago");
+    const opciones = [...modal.querySelectorAll("button[data-metodo]")];
+    const cancelar = $("modalPagoCancelar");
+    const enfocables = [...opciones, cancelar];
+    const focoPrevio = document.activeElement;
+
+    modal.hidden = false;
+
+    const cerrar = valor => {
+      modal.hidden = true;
+      opciones.forEach(b => { b.onclick = null; });
+      cancelar.onclick = null;
+      modal.onclick = null;
+      document.removeEventListener("keydown", teclaModal);
+      teclaModal = null;
+      if (focoPrevio && focoPrevio.focus) focoPrevio.focus();
+      resolve(valor);
+    };
+
+    teclaModal = e => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        cerrar(null);
+      } else if (e.key === "Tab") {
+        e.preventDefault();
+        const i = enfocables.indexOf(document.activeElement);
+        const siguiente = e.shiftKey
+          ? enfocables[i <= 0 ? enfocables.length - 1 : i - 1]
+          : enfocables[(i + 1) % enfocables.length];
+        siguiente.focus();
+      }
+    };
+
+    document.addEventListener("keydown", teclaModal);
+    opciones.forEach(b => { b.onclick = () => cerrar(b.dataset.metodo); });
+    cancelar.onclick = () => cerrar(null);
+    modal.onclick = e => { if (e.target === modal) cerrar(null); };
+    opciones[0].focus();
+  });
+}
+
+// Marcar como hecho pregunta primero el método de pago
+async function marcarHecho(id) {
+  const metodo = await elegirMetodo();
+  if (!metodo) return;
+  cambiarEstado(id, "hecho", metodo);
+  toast(`Cobro registrado en ${etiquetaMetodo(metodo).toLowerCase()}`);
+}
+
+// ============================================================
+//  8. RECORDATORIOS
+// ============================================================
+function fechaManana() {
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  return fechaISO(d);
+}
+
+function renderRecordatorios() {
+  const contenedor = $("recordatorios");
+  const lista = db.turnos
+    .filter(t => t.fecha === fechaManana() && t.estado === "pendiente")
+    .sort((a, b) => a.hora.localeCompare(b.hora));
+
+  if (!lista.length) {
+    contenedor.innerHTML = vacio("No hay turnos para mañana", "Cuando agendes un turno para mañana, aparecerá acá.");
+    return;
+  }
+
+  contenedor.innerHTML = lista.map((t, i) => {
+    const cli = buscarCliente(t.clienteId);
+    const ser = buscarServicio(t.servicioId);
+    const msg = armarMensaje(cli, ser, t.hora);
+    const ok = !!t.confirmado;
+
+    return `
+      <div class="card" style="--i:${i}">
+        <div class="fila-card">
+          <div>
+            <div class="hora">${escapar(t.hora)} — ${escapar(cli.nombre)}</div>
+            <small>${escapar(ser.nombre)}</small>
+          </div>
+          <span class="chip ${ok ? "ok" : ""}">${ok ? "Confirmado" : "Sin confirmar"}</span>
+        </div>
+        <div class="acciones">
+          ${cli.tel ? `<a class="btn wa" target="_blank" rel="noopener" href="${linkWhatsApp(cli.tel, msg)}">Enviar recordatorio</a>` : ""}
+          <button class="btn sec" data-accion-conf="${t.id}" type="button">${ok ? "Desmarcar" : "Marcar confirmado"}</button>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+// ============================================================
+//  9. REPORTES
+// ============================================================
+function rangoPeriodo(periodo) {
+  const hoy = new Date();
+  let desde;
+  let hasta;
+
+  if (periodo === "semana") {
+    const dow = (hoy.getDay() + 6) % 7; // lunes = 0
+    desde = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - dow);
+    hasta = new Date(desde.getFullYear(), desde.getMonth(), desde.getDate() + 6);
+  } else if (periodo === "mes") {
+    desde = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
+    hasta = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0);
+  } else {
+    desde = new Date(hoy.getFullYear(), hoy.getMonth() - 1, 1);
+    hasta = new Date(hoy.getFullYear(), hoy.getMonth(), 0);
+  }
+  return { desde: fechaISO(desde), hasta: fechaISO(hasta) };
+}
+
+function metricasRango({ desde, hasta }) {
+  const turnos = db.turnos.filter(t => t.fecha >= desde && t.fecha <= hasta);
+  const hechos = turnos.filter(t => t.estado === "hecho");
+  const noVinieron = turnos.filter(t => t.estado === "no vino").length;
+
+  const ingresosPorDia = {};
+  const cortesPorServicio = {};
+  let ingresos = 0;
+
+  hechos.forEach(t => {
+    const precio = buscarServicio(t.servicioId).precio;
+    ingresos += precio;
+    ingresosPorDia[t.fecha] = (ingresosPorDia[t.fecha] || 0) + precio;
+    cortesPorServicio[t.servicioId] = (cortesPorServicio[t.servicioId] || 0) + 1;
+  });
+
+  const top = Object.entries(cortesPorServicio)
+    .map(([id, cantidad]) => ({ nombre: buscarServicio(Number(id)).nombre, cantidad }))
+    .sort((a, b) => b.cantidad - a.cantidad)
+    .slice(0, 3);
+
+  const cobrosPorMetodo = {
+    efectivo: { total: 0, cantidad: 0 },
+    transferencia: { total: 0, cantidad: 0 },
+  };
+  hechos.forEach(t => {
+    if (!cobrosPorMetodo[t.metodoPago]) return;
+    cobrosPorMetodo[t.metodoPago].total += buscarServicio(t.servicioId).precio;
+    cobrosPorMetodo[t.metodoPago].cantidad += 1;
+  });
+
+  return {
+    ingresos,
+    cobrosPorMetodo,
+    cortes: hechos.length,
+    noVinieron,
+    ticket: hechos.length ? Math.round(ingresos / hechos.length) : 0,
+    ingresosPorDia,
+    top,
+  };
+}
+
+function renderReportes() {
+  const rango = rangoPeriodo(periodoReporte);
+  const m = metricasRango(rango);
+
+  let chipComparacion = "";
+  if (periodoReporte === "mes") {
+    const anterior = metricasRango(rangoPeriodo("mesAnterior")).ingresos;
+    if (anterior > 0) {
+      const variacion = Math.round(((m.ingresos - anterior) / anterior) * 100);
+      chipComparacion = `<span class="chip ${variacion >= 0 ? "sube" : "baja"}">${variacion >= 0 ? "+" : ""}${variacion}% vs mes anterior</span>`;
+    }
+  }
+
+  const dias = [];
+  const fin = parsearISO(rango.hasta);
+  for (let d = parsearISO(rango.desde); d <= fin; d.setDate(d.getDate() + 1)) {
+    dias.push(fechaISO(d));
+  }
+  const maximo = Math.max(1, ...Object.values(m.ingresosPorDia));
+  const barras = dias.map(f => {
+    const valor = m.ingresosPorDia[f] || 0;
+    const alto = Math.round((valor / maximo) * 100);
+    return `<div class="barra" title="${f}: ${pesos(valor)}"><i style="height:${alto}%"></i></div>`;
+  }).join("");
+
+  const topHtml = m.top.length
+    ? m.top.map(s => `<div class="fila-top"><span>${escapar(s.nombre)}</span><strong>${s.cantidad} corte(s)</strong></div>`).join("")
+    : vacio("Sin cortes hechos", "Los cortes marcados como hechos en este período aparecen acá.");
+
+  $("reporteContenido").innerHTML = `
+    <div class="kpis">
+      <div class="kpi"><small>Ingresos</small><strong>${pesos(m.ingresos)}</strong>${chipComparacion}</div>
+      <div class="kpi"><small>Cortes hechos</small><strong>${m.cortes}</strong></div>
+      <div class="kpi"><small>Ticket promedio</small><strong>${pesos(m.ticket)}</strong></div>
+      <div class="kpi"><small>No vinieron</small><strong>${m.noVinieron}</strong></div>
+    </div>
+    <div class="form" style="margin-top:16px">
+      <h2 class="subtitulo">Ingresos por día</h2>
+      <div class="barras" role="img" aria-label="Ingresos por día en el período">${barras}</div>
+      <div class="ejes"><span>${rango.desde}</span><span>${rango.hasta}</span></div>
+    </div>
+    <div class="form">
+      <h2 class="subtitulo">Cobros por método</h2>
+      <div class="cobro-fila">
+        <div class="izq">
+          <img src="assets/efectivo.png" alt="" aria-hidden="true">
+          <div><span>Efectivo</span><small>${m.cobrosPorMetodo.efectivo.cantidad} cobro(s)</small></div>
+        </div>
+        <strong>${pesos(m.cobrosPorMetodo.efectivo.total)}</strong>
+      </div>
+      <div class="cobro-fila">
+        <div class="izq">
+          <img src="assets/transferencia.png" alt="" aria-hidden="true">
+          <div><span>Transferencia</span><small>${m.cobrosPorMetodo.transferencia.cantidad} cobro(s)</small></div>
+        </div>
+        <strong>${pesos(m.cobrosPorMetodo.transferencia.total)}</strong>
+      </div>
+    </div>
+    <div class="form">
+      <h2 class="subtitulo">Servicios más pedidos</h2>
+      ${topHtml}
+    </div>`;
+}
+
+// ============================================================
+//  10. RENDER
+// ============================================================
+function renderSelects() {
+  $("selCliente").innerHTML = db.clientes.length
+    ? db.clientes.map(c => `<option value="${escapar(c.id)}">${escapar(c.nombre)}</option>`).join("")
+    : `<option value="">Sin clientes</option>`;
+
+  $("selServicio").innerHTML = db.servicios.length
+    ? db.servicios.map(s =>
+        `<option value="${escapar(s.id)}">${escapar(s.nombre)} (${pesos(s.precio)})</option>`).join("")
+    : `<option value="">Sin servicios</option>`;
+}
+
+function renderAgenda() {
+  const dia = $("filtroFecha").value;
+  const contenedor = $("listaTurnos");
+
+  const turnosDia = db.turnos
+    .filter(t => t.fecha === dia)
+    .sort((a, b) => a.hora.localeCompare(b.hora));
+
+  const hechos = turnosDia.filter(t => t.estado === "hecho");
+  const ingresos = hechos.reduce((suma, t) => suma + buscarServicio(t.servicioId).precio, 0);
+  const pendientes = turnosDia.filter(t => t.estado === "pendiente").length;
+
+  $("resumenDia").innerHTML = `
+    Turnos: <strong>${turnosDia.length}</strong> · Pendientes: <strong>${pendientes}</strong><br>
+    Ingresos del día: <strong>${pesos(ingresos)}</strong><br>
+    Efectivo: <strong>${pesos(sumaMetodo(turnosDia, "efectivo"))}</strong> ·
+    Transferencia: <strong>${pesos(sumaMetodo(turnosDia, "transferencia"))}</strong>`;
+
+  if (!turnosDia.length) {
+    contenedor.innerHTML = vacio("No hay turnos para este día", "Tocá Nuevo para agendar el primero.");
+    return;
+  }
+
+  contenedor.innerHTML = turnosDia.map((t, i) => {
+    const cli = buscarCliente(t.clienteId);
+    const ser = buscarServicio(t.servicioId);
+    const msg = armarMensaje(cli, ser, t.hora);
+
+    return `
+      <div class="card turno estado-${escapar(t.estado)}" style="--i:${i}">
+        <div class="hora">${escapar(t.hora)} — ${escapar(cli.nombre)}</div>
+        <small>${escapar(ser.nombre)} · ${pesos(ser.precio)} · ${escapar(t.estado)}${t.estado === "hecho" ? ` · ${etiquetaMetodo(t.metodoPago)}` : ""}</small>
+        <div class="acciones">
+          ${t.estado === "pendiente" ? `
+            <button class="btn" data-accion="hecho" data-id="${t.id}" type="button">Marcar hecho</button>
+            <button class="btn sec" data-accion="no-vino" data-id="${t.id}" type="button">No vino</button>` : ""}
+          ${cli.tel ? `<a class="btn wa" target="_blank" rel="noopener" href="${linkWhatsApp(cli.tel, msg)}">WhatsApp</a>` : ""}
+          <button class="btn peligro" data-accion="borrar" data-id="${t.id}" type="button">Borrar</button>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+function renderClientes() {
+  const contenedor = $("listaClientes");
+
+  if (!db.clientes.length) {
+    contenedor.innerHTML = vacio("Todavía no hay clientes", "Agregá tu primera clienta o cliente desde el formulario de arriba.");
+    return;
+  }
+
+  const termino = $("buscarCliente").value.trim().toLowerCase();
+  const coincidencias = db.clientes.filter(c =>
+    c.nombre.toLowerCase().includes(termino) || String(c.tel).includes(termino));
+
+  if (!coincidencias.length) {
+    contenedor.innerHTML = vacio("No hay clientes que coincidan", "Probá con otro nombre o teléfono.");
+    return;
+  }
+
+  const hoy = hoyISO();
+  contenedor.innerHTML = coincidencias.map((c, i) => {
+    const visitas = db.turnos.filter(t => t.clienteId === c.id && t.estado === "hecho").length;
+    const proximo = db.turnos
+      .filter(t => t.clienteId === c.id && t.estado === "pendiente" && t.fecha >= hoy)
+      .sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora))[0];
+    const etiquetaProximo = proximo
+      ? `Próximo turno: ${escapar(proximo.fecha)} ${escapar(proximo.hora)}`
+      : "Sin turnos próximos";
+
+    return `
+      <div class="card" style="--i:${i}">
+        <div class="fila-card">
+          <div class="cliente-info">
+            <span class="avatar-iniciales" aria-hidden="true">${escapar(iniciales(c.nombre))}</span>
+          <div>
+            <strong>${escapar(c.nombre)}</strong>
+            <small>${escapar(c.tel)} · ${visitas} visita(s)</small>
+            <small>${etiquetaProximo}</small>
+          </div>
+          </div>
+          <button class="btn chico peligro" data-accion-cliente="borrar" data-id="${c.id}" type="button">Borrar</button>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+function renderServicios() {
+  const contenedor = $("listaServicios");
+
+  if (!db.servicios.length) {
+    contenedor.innerHTML = vacio("No hay servicios cargados", "Cargá los servicios con su precio y duración.");
+    return;
+  }
+
+  contenedor.innerHTML = db.servicios.map((s, i) => `
+    <div class="card" style="--i:${i}">
+      <div class="fila-card">
+        <div>
+          <strong>${escapar(s.nombre)}</strong>
+          <small>${pesos(s.precio)} · ${escapar(s.duracion)} min</small>
+        </div>
+        <div class="acciones">
+          <button class="btn chico sec" data-accion-servicio="editar" data-id="${s.id}" type="button">Editar</button>
+          <button class="btn chico peligro" data-accion-servicio="borrar" data-id="${s.id}" type="button">Borrar</button>
+        </div>
+      </div>
+    </div>`).join("");
+}
+
+function render() {
+  renderPanelAvisos();
+  renderSelects();
+  renderCalendario();
+  renderRecordatorios();
+  renderAgenda();
+  renderClientes();
+  renderServicios();
+  renderReportes();
+}
+
+// Estado de carga: placeholders animados mientras se arma la pantalla
+function mostrarEsqueleto() {
+  const bloque = `<div class="skeleton" aria-hidden="true"></div>`;
+  ["listaTurnos", "recordatorios", "listaClientes", "listaServicios"].forEach(id => {
+    $(id).innerHTML = bloque.repeat(3);
+    $(id).setAttribute("aria-busy", "true");
+  });
+}
+
+// ============================================================
+//  11. NAVEGACIÓN
+// ============================================================
+function activarTab(nombre) {
+  document.querySelectorAll(".tab").forEach(b => {
+    const activo = b.dataset.tab === nombre;
+    b.classList.toggle("activo", activo);
+    if (activo) b.setAttribute("aria-current", "page");
+    else b.removeAttribute("aria-current");
+  });
+  document.querySelectorAll(".vista").forEach(v =>
+    v.classList.toggle("activa", v.id === nombre));
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  render();
+}
+
+// ============================================================
+//  12. EVENTOS
+// ============================================================
+function iniciarEventos() {
+  // Navegación: clic y flechas izquierda/derecha
+  const tabs = [...document.querySelectorAll(".tab")];
+  tabs.forEach((btn, i) => {
+    btn.addEventListener("click", () => activarTab(btn.dataset.tab));
+    btn.addEventListener("keydown", e => {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      e.preventDefault();
+      const paso = e.key === "ArrowRight" ? 1 : -1;
+      const siguiente = tabs[(i + paso + tabs.length) % tabs.length];
+      siguiente.focus();
+      activarTab(siguiente.dataset.tab);
+    });
+  });
+
+  // Agenda
+  $("filtroFecha").addEventListener("change", () => {
+    sincronizarMes();
+    render();
+  });
+
+  $("calPrev").addEventListener("click", () => moverMes(-1));
+  $("calNext").addEventListener("click", () => moverMes(1));
+  $("calHoy").addEventListener("click", () => {
+    $("filtroFecha").value = hoyISO();
+    sincronizarMes();
+    render();
+  });
+  $("calGrid").addEventListener("click", e => {
+    const celda = e.target.closest("button[data-fecha]");
+    if (!celda) return;
+    $("filtroFecha").value = celda.dataset.fecha;
+    sincronizarMes();
+    render();
+  });
+
+  $("listaTurnos").addEventListener("click", e => {
+    const btn = e.target.closest("button[data-accion]");
+    if (!btn) return;
+    const id = Number(btn.dataset.id);
+    if (btn.dataset.accion === "hecho") marcarHecho(id);
+    if (btn.dataset.accion === "no-vino") cambiarEstado(id, "no vino");
+    if (btn.dataset.accion === "borrar") borrarTurno(id);
+  });
+
+  $("recordatorios").addEventListener("click", e => {
+    const btn = e.target.closest("button[data-accion-conf]");
+    if (btn) alternarConfirmado(Number(btn.dataset.accionConf));
+  });
+
+  // Nuevo turno
+  $("formTurno").addEventListener("submit", async e => {
+    e.preventDefault();
+    const datos = validarFormTurno();
+    if (!datos) return;
+
+    if (hayConflicto(datos.fecha, datos.hora) &&
+        !(await confirmar("Ya hay un turno pendiente a esa hora. ¿Guardar igual?"))) {
+      return;
+    }
+
+    db.turnos.push({ id: nuevoId(), ...datos, estado: "pendiente" });
+    guardarDatos();
+    $("filtroFecha").value = datos.fecha;
+    sincronizarMes();
+    e.target.reset();
+    $("fecha").value = datos.fecha;
+    toast("Turno guardado");
+    activarTab("agenda");
+  });
+
+  // Clientes
+  $("formCliente").addEventListener("submit", e => {
+    e.preventDefault();
+    const datos = validarFormCliente();
+    if (!datos) return;
+    db.clientes.push({ id: nuevoId(), ...datos });
+    guardarDatos();
+    e.target.reset();
+    limpiarErroresForm(e.target);
+    toast("Cliente agregado");
+    render();
+  });
+
+  $("buscarCliente").addEventListener("input", renderClientes);
+
+  $("listaClientes").addEventListener("click", e => {
+    const btn = e.target.closest("button[data-accion-cliente]");
+    if (btn) borrarCliente(Number(btn.dataset.id));
+  });
+
+  // Servicios
+  $("formServicio").addEventListener("submit", e => {
+    e.preventDefault();
+    const datos = validarFormServicio();
+    if (datos) guardarServicio(datos);
+  });
+
+  $("cancelarServicio").addEventListener("click", resetFormularioServicio);
+
+  $("listaServicios").addEventListener("click", e => {
+    const btn = e.target.closest("button[data-accion-servicio]");
+    if (!btn) return;
+    const id = Number(btn.dataset.id);
+    if (btn.dataset.accionServicio === "editar") cargarServicioEnFormulario(id);
+    if (btn.dataset.accionServicio === "borrar") borrarServicio(id);
+  });
+
+  // Reportes
+  $("segPeriodo").addEventListener("click", e => {
+    const btn = e.target.closest("button[data-periodo]");
+    if (!btn) return;
+    periodoReporte = btn.dataset.periodo;
+    document.querySelectorAll(".seg").forEach(b => {
+      const activo = b === btn;
+      b.classList.toggle("activo", activo);
+      b.setAttribute("aria-pressed", String(activo));
+    });
+    renderReportes();
+  });
+
+  // Ajustes: datos del negocio
+  $("formNegocio").addEventListener("submit", e => {
+    e.preventDefault();
+    const datos = validarFormNegocio();
+    if (datos) guardarAjustes(datos);
+  });
+  $("probarTono").addEventListener("click", () => reproducirTono($("negocioTono").value));
+
+  // Ajustes: apariencia
+  $("modoOscuro").addEventListener("change", e => cambiarModo(e.target.checked));
+
+  const colorPrimario = $("colorPrimario");
+  const colorFondo = $("colorFondo");
+  [colorPrimario, colorFondo].forEach(input =>
+    input.addEventListener("input", () =>
+      aplicarTemaPrevia(colorPrimario.value, colorFondo.value)));
+
+  $("formTema").addEventListener("submit", e => {
+    e.preventDefault();
+    guardarApariencia(colorPrimario.value, colorFondo.value);
+  });
+
+  document.querySelectorAll(".preset").forEach(btn =>
+    btn.addEventListener("click", () => {
+      colorPrimario.value = btn.dataset.primario;
+      colorFondo.value = btn.dataset.fondo;
+      aplicarTemaPrevia(btn.dataset.primario, btn.dataset.fondo);
+    }));
+
+  $("btnRestablecerTema").addEventListener("click", restablecerTema);
+
+  // Ajustes: backup y reinicio
+  $("btnExportar").addEventListener("click", exportarBackup);
+  $("btnImportar").addEventListener("click", importarBackup);
+  $("btnBorrarTodo").addEventListener("click", borrarTodo);
+}
+
+// ============================================================
+//  12b. INSTALAR Y COMPARTIR
+// ============================================================
+let eventoInstalar = null;
+const esIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const yaInstalada = () =>
+  window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+
+// Aviso en la pantalla de inicio: se muestra si la app no está instalada
+// y el usuario no lo cerró antes.
+const CLAVE_BANNER_CERRADO = "turnosBannerCerrado";
+
+function iniciarInstalacion() {
+  if (yaInstalada()) return;
+
+  const banner = $("bannerInstalar");
+  let cerrado = false;
+  try {
+    cerrado = localStorage.getItem(CLAVE_BANNER_CERRADO) === "1";
+  } catch (e) {}
+
+  // iPhone: no hay botón de instalación, así que el aviso explica los pasos
+  if (esIOS) {
+    $("bannerTexto").textContent = "Tocá Compartir en Safari y elegí Agregar a pantalla de inicio.";
+    if (!cerrado) banner.hidden = false;
+  }
+
+  // Android / Chrome: el navegador avisa cuando la app se puede instalar
+  window.addEventListener("beforeinstallprompt", e => {
+    e.preventDefault();
+    eventoInstalar = e;
+    $("bannerInstalarBtn").hidden = false;
+    if (!cerrado) banner.hidden = false;
+  });
+
+  window.addEventListener("appinstalled", () => {
+    eventoInstalar = null;
+    banner.hidden = true;
+    toast("App instalada. Ya la tenés en la pantalla de inicio");
+  });
+
+  $("bannerInstalarBtn").addEventListener("click", async () => {
+    if (!eventoInstalar) return;
+    eventoInstalar.prompt();
+    await eventoInstalar.userChoice;
+    eventoInstalar = null;
+    banner.hidden = true;
+  });
+
+  $("bannerCerrar").addEventListener("click", () => {
+    banner.hidden = true;
+    try {
+      localStorage.setItem(CLAVE_BANNER_CERRADO, "1");
+    } catch (e) {}
+  });
+}
+
+iniciarInstalacion();
+
+// ============================================================
+//  12c. AVISOS DE TURNOS
+// ============================================================
+// Nota: los avisos llegan mientras la app está abierta o en segundo plano
+// en el celu. Para avisos con la app cerrada hace falta un servidor (push).
+const CLAVE_AVISADOS = "turnosAvisados";
+const MINUTOS_AVISO = 30;
+
+function turnosProximos() {
+  const ahora = new Date();
+  return db.turnos
+    .filter(t => t.estado === "pendiente")
+    .map(t => ({ ...t, inicio: new Date(`${t.fecha}T${t.hora}`) }))
+    .filter(t => t.inicio >= ahora)
+    .sort((a, b) => a.inicio - b.inicio);
+}
+
+function renderPanelAvisos() {
+  const proximos = turnosProximos();
+  const en24h = proximos.filter(t => t.inicio - new Date() <= 24 * 3600 * 1000).length;
+
+  const badge = $("badgeAvisos");
+  badge.textContent = en24h;
+  badge.hidden = en24h === 0;
+  $("btnAvisos").setAttribute("aria-label", `Próximos turnos: ${en24h} en las próximas 24 horas`);
+
+  $("listaAvisos").innerHTML = proximos.length
+    ? proximos.slice(0, 6).map((t, i) => {
+        const cli = buscarCliente(t.clienteId);
+        const ser = buscarServicio(t.servicioId);
+        return `
+          <div class="card aviso-turno" style="--i:${i}">
+            <div class="hora">${escapar(t.fecha.split("-").reverse().join("/"))} · ${escapar(t.hora)}</div>
+            <small>${escapar(cli.nombre)} · ${escapar(ser.nombre)}</small>
+          </div>`;
+      }).join("")
+    : vacio("No hay turnos próximos", "Acá verás los próximos turnos pendientes.");
+
+  const estado = $("estadoPermiso");
+  const btn = $("btnPermiso");
+  if (!("Notification" in window)) {
+    btn.hidden = true;
+    estado.textContent = "Este navegador no permite avisos.";
+  } else if (Notification.permission === "granted") {
+    btn.hidden = true;
+    estado.textContent = `Avisos activados: te avisamos ${MINUTOS_AVISO} minutos antes de cada turno.`;
+  } else if (Notification.permission === "denied") {
+    btn.hidden = true;
+    estado.textContent = "Los avisos están bloqueados. Podés habilitarlos desde la configuración del navegador.";
+  } else {
+    btn.hidden = false;
+    estado.textContent = "Activá los avisos para que te avisemos antes de cada turno.";
+  }
+}
+
+// Tonos disponibles: los archivos están en assets/ y se eligen en Ajustes
+const TONOS = [
+  { id: "tono-1", nombre: "Tono 1", archivo: "assets/tono-1.mp3" },
+  { id: "tono-2", nombre: "Tono 2", archivo: "assets/tono-2.mp3" },
+  { id: "tono-3", nombre: "Tono 3", archivo: "assets/tono-3.mp3" },
+];
+
+let audioTono = null;
+
+function reproducirTono(id) {
+  const tono = TONOS.find(t => t.id === id) || TONOS[0];
+  try {
+    if (!audioTono || audioTono.src.indexOf(tono.archivo) === -1) {
+      audioTono = new Audio(tono.archivo);
+    }
+    audioTono.currentTime = 0;
+    audioTono.play().catch(() => {});
+  } catch (e) {}
+}
+
+// Usa el service worker cuando está disponible (funciona en Android); si no, la API directa
+async function mostrarAviso(titulo, opciones) {
+  reproducirTono(db.negocio.tono);
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    return reg.showNotification(titulo, opciones);
+  } catch (e) {
+    return new Notification(titulo, opciones);
+  }
+}
+
+function revisarAvisos() {
+  if (!licenciaOk) return;
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+
+  let avisados = [];
+  try {
+    avisados = JSON.parse(localStorage.getItem(CLAVE_AVISADOS) || "[]");
+  } catch (e) {}
+
+  const ahora = new Date();
+  turnosProximos().forEach(t => {
+    const minutos = Math.round((t.inicio - ahora) / 60000);
+    const clave = `${t.id}-${t.fecha}-${t.hora}`;
+    if (minutos > MINUTOS_AVISO || avisados.includes(clave)) return;
+
+    const cli = buscarCliente(t.clienteId);
+    const ser = buscarServicio(t.servicioId);
+    mostrarAviso(`Turno en ${minutos} min`, {
+      body: `${t.hora} · ${cli.nombre} · ${ser.nombre}`,
+      icon: "assets/icon-192.png",
+      tag: clave,
+    });
+    avisados.push(clave);
+  });
+
+  try {
+    localStorage.setItem(CLAVE_AVISADOS, JSON.stringify(avisados.slice(-200)));
+  } catch (e) {}
+}
+
+async function pedirPermiso() {
+  if (!("Notification" in window)) return;
+  const respuesta = await Notification.requestPermission();
+  renderPanelAvisos();
+  if (respuesta === "granted") {
+    toast("Avisos activados");
+    revisarAvisos();
+  } else {
+    toast("No se activaron los avisos", "error");
+  }
+}
+
+function iniciarAvisos() {
+  $("btnAvisos").addEventListener("click", () => {
+    const panel = $("panelAvisos");
+    const abrir = panel.hidden;
+    panel.hidden = !abrir;
+    $("btnAvisos").setAttribute("aria-expanded", String(abrir));
+    if (abrir) renderPanelAvisos();
+  });
+  $("btnPermiso").addEventListener("click", pedirPermiso);
+
+  renderPanelAvisos();
+  revisarAvisos();
+  setInterval(() => {
+    revisarAvisos();
+    renderPanelAvisos();
+  }, 60000);
+}
+
+// ============================================================
+//  13. INICIO
+// ============================================================
+// ============================================================
+//  12d. BIENVENIDA (solo primer uso)
+// ============================================================
+const CLAVE_BIENVENIDA = "turnosBienvenidaVista";
+let pasoBienvenida = 1;
+const TOTAL_PASOS = 3;
+
+function necesitaBienvenida() {
+  let vista = false;
+  try { vista = localStorage.getItem(CLAVE_BIENVENIDA) === "si"; } catch (e) {}
+  return !vista && db.clientes.length === 0 && db.turnos.length === 0 && db.negocio.nombre === "Mi Peluquería";
+}
+
+function irPasoBienvenida(n) {
+  pasoBienvenida = n;
+  document.querySelectorAll(".bpaso").forEach(s => s.classList.toggle("activo", Number(s.dataset.paso) === n));
+  document.querySelectorAll(".punto").forEach((p, i) => p.classList.toggle("activo", i < n));
+  $("bSiguiente").textContent = n === TOTAL_PASOS ? "Empezar" : "Siguiente";
+  $("bOmitir").hidden = n === TOTAL_PASOS;
+  const campo = document.querySelector(`.bpaso[data-paso="${n}"] input`);
+  if (campo) setTimeout(() => campo.focus(), 250);
+}
+
+function cerrarBienvenida(guardar) {
+  if (guardar) {
+    const nombre = $("bNombre").value.trim();
+    if (nombre) db.negocio.nombre = nombre;
+    guardarApariencia($("bColor").value, db.tema.fondo);
+    guardarDatos();
+    cargarAjustes();
+    toast("¡Listo! Tu negocio está configurado");
+  }
+  try { localStorage.setItem(CLAVE_BIENVENIDA, "si"); } catch (e) {}
+  $("bienvenida").hidden = true;
+}
+
+function iniciarBienvenida() {
+  $("bienvenida").hidden = false;
+  irPasoBienvenida(1);
+  $("bSiguiente").addEventListener("click", () => {
+    if (pasoBienvenida < TOTAL_PASOS) irPasoBienvenida(pasoBienvenida + 1);
+    else cerrarBienvenida(true);
+  });
+  $("bOmitir").addEventListener("click", () => cerrarBienvenida(false));
+  $("bienvenida").addEventListener("keydown", e => {
+    if (e.key === "Escape") cerrarBienvenida(false);
+    if (e.key === "Enter" && e.target.tagName === "INPUT" && pasoBienvenida < TOTAL_PASOS) {
+      e.preventDefault();
+      irPasoBienvenida(pasoBienvenida + 1);
+    }
+  });
+}
+
+// ============================================================
+//  12e. LICENCIA (código mensual)
+// ============================================================
+// Clave pública del generador (generar_codigo.py). La privada no va en este proyecto.
+const CLAVE_PUBLICA_B64 = "BJ2hYDjZT1Efh+Bk3cUzEL1yHRQysSp/8RtDZefcFINTVSA4BBvjA+v/Kd5O7U/lSLWBZQWTzK4LcRzaPELy388=";
+const CLAVE_LICENCIA = "turnosLicencia";
+let licenciaOk = false;
+
+function bytesDeBase64(texto) {
+  const s = texto.replace(/-/g, "+").replace(/_/g, "/");
+  const relleno = s.length % 4 ? "=".repeat(4 - (s.length % 4)) : "";
+  return Uint8Array.from(atob(s + relleno), c => c.charCodeAt(0));
+}
+
+// Devuelve { exp, id } si el código es auténtico, o null si no lo es
+async function verificarCodigo(codigo) {
+  try {
+    const [cuerpo, firma] = codigo.trim().split(".");
+    if (!cuerpo || !firma) return null;
+    const datos = bytesDeBase64(cuerpo);
+    const clave = await crypto.subtle.importKey(
+      "raw", bytesDeBase64(CLAVE_PUBLICA_B64),
+      { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
+    const valido = await crypto.subtle.verify(
+      { name: "ECDSA", hash: "SHA-256" }, clave, bytesDeBase64(firma), datos);
+    if (!valido) return null;
+    const info = JSON.parse(new TextDecoder().decode(datos));
+    return info && info.exp ? info : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+async function revisarLicencia() {
+  const guardado = localStorage.getItem(CLAVE_LICENCIA) || "";
+  const info = guardado ? await verificarCodigo(guardado) : null;
+  licenciaOk = !!info && info.exp >= hoyISO();
+  $("licencia").hidden = licenciaOk;
+  if (!licenciaOk) {
+    $("licenciaMensaje").textContent = info
+      ? "Tu cuota venció. Cargá el código del nuevo período para seguir usando la app."
+      : "Cargá tu código de acceso para usar la app.";
+  }
+  return licenciaOk;
+}
+
+function iniciarLicencia() {
+  $("formLicencia").addEventListener("submit", async e => {
+    e.preventDefault();
+    const codigo = $("codigoLicencia").value.trim();
+    const error = $("licenciaError");
+    const info = await verificarCodigo(codigo);
+    if (!info) {
+      error.textContent = "El código no es válido. Revisalo y volvé a intentar.";
+      return;
+    }
+    if (info.exp < hoyISO()) {
+      error.textContent = `Ese código venció el ${info.exp.split("-").reverse().join("/")}.`;
+      return;
+    }
+    localStorage.setItem(CLAVE_LICENCIA, codigo);
+    location.reload();
+  });
+}
+
+async function iniciar() {
+  cargarDatos();
+  iniciarLicencia();
+  if (!(await revisarLicencia())) return;
+  $("filtroFecha").value = hoyISO();
+  $("fecha").min = hoyISO();
+  $("fecha").value = hoyISO();
+  $("saludo").textContent = saludoSegunHora();
+  cargarAjustes();
+  iniciarEventos();
+  iniciarAvisos();
+
+  // Muestra placeholders un instante mientras se arma la pantalla
+  mostrarEsqueleto();
+  setTimeout(() => {
+    document.querySelectorAll("[aria-busy]").forEach(el => el.removeAttribute("aria-busy"));
+    render();
+    if (necesitaBienvenida()) iniciarBienvenida();
+  }, 450);
+}
+
+iniciar();
